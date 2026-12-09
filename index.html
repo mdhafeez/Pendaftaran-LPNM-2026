@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran - Majlis Perhimpunan LPNM 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-slate-50 to-amber-50 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- Kad Utama Borang -->
+  <div class="bg-white w-full max-w-md p-6 sm:p-8 rounded-2xl shadow-xl shadow-blue-950/10 border-t-8 border-blue-900 transition-all">
+    
+    <!-- Bahagian Logo & Tajuk Rasmi Majlis -->
+    <div class="text-center pb-5 mb-6 border-b border-slate-100">
+      <!-- Logo SVG LPNM / MPIB (Terbina dalam - tidak perlu muat naik fail gambar berasingan) -->
+      <div class="flex flex-col items-center justify-center mb-3">
+        <svg class="w-24 h-24 drop-shadow-sm" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="92" fill="#93a5cf" stroke="#2c498d" stroke-width="5"/>
+          <polygon points="100,8 192,100 100,192 8,100" fill="#2c498d"/>
+          <path d="M 48,118 A 56,56 0 1,1 152,118 L 122,95 A 22,22 0 1,0 78,95 Z" fill="#f5a623"/>
+          <rect x="64" y="92" width="72" height="72" rx="14" transform="rotate(45 100 128)" fill="#ffffff"/>
+          <text x="100" y="136" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="25" fill="#2c498d" text-anchor="middle" letter-spacing="1">MPIB</text>
+        </svg>
+        <div class="mt-1.5 text-[11px] font-extrabold tracking-wider text-slate-900 leading-tight uppercase">
+          Lembaga Perindustrian<br>Nanas Malaysia
+        </div>
+      </div>
+
+      <h1 class="text-blue-950 text-base sm:text-lg font-extrabold leading-snug uppercase mt-3 mb-2.5">
+        Majlis Perhimpunan LPNM, Mesyuarat Agung Kelab Sukan dan Majlis Apresiasi MAHA 2026
+      </h1>
+      <span class="inline-block bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-1 rounded-full tracking-wide border border-amber-200">
+        BORANG PENDAFTARAN KEHADIRAN
+      </span>
+    </div>
+
+    <!-- Carian Kod Staff -->
+    <div class="mb-5">
+      <label for="kodStaff" class="block text-sm font-semibold text-slate-700 mb-1.5">
+        Masukkan Kod Staff Anda
+      </label>
+      <div class="flex gap-2">
+        <input 
+          type="text" 
+          id="kodStaff" 
+          placeholder="Contoh: P00XX atau S00XX" 
+          autocomplete="off"
+          class="w-full px-3.5 py-3 border border-slate-300 rounded-xl text-base font-semibold uppercase tracking-wide text-slate-800 focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 transition"
+        >
+        <button 
+          type="button" 
+          id="btnSearch" 
+          onclick="cariStaf()"
+          class="bg-blue-900 hover:bg-blue-950 active:scale-[0.98] text-white font-semibold px-5 py-3 rounded-xl text-sm sm:text-base whitespace-nowrap transition shadow-sm"
+        >
+          Semak
+        </button>
+      </div>
+    </div>
+
+    <!-- Paparan Butiran Staf & Pilihan Status -->
+    <div id="staffSection" class="hidden space-y-5">
+      <div class="bg-slate-50 border border-slate-200 border-l-4 border-l-amber-500 rounded-xl p-4 space-y-2.5">
+        <div>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kod Staff</span>
+          <strong id="dispKod" class="text-sm sm:text-base text-slate-900 font-bold"></strong>
+        </div>
+        <div>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nama Staff</span>
+          <strong id="dispNama" class="text-sm sm:text-base text-slate-900 font-bold"></strong>
+        </div>
+        <div>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bahagian / Negeri / Unit</span>
+          <strong id="dispJabatan" class="text-sm sm:text-base text-slate-900 font-bold"></strong>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Status Perkhidmatan <span class="text-red-500">*</span>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="kategori" value="Tetap" onchange="semakPilihan()" class="peer sr-only">
+            <div class="border-2 border-slate-200 rounded-xl p-3.5 text-center font-bold text-slate-600 peer-checked:border-blue-900 peer-checked:bg-blue-50 peer-checked:text-blue-950 transition">
+              Tetap
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="kategori" value="Kontrak" onchange="semakPilihan()" class="peer sr-only">
+            <div class="border-2 border-slate-200 rounded-xl p-3.5 text-center font-bold text-slate-600 peer-checked:border-blue-900 peer-checked:bg-blue-50 peer-checked:text-blue-950 transition">
+              Kontrak
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <button 
+        type="button" 
+        id="btnRegister" 
+        onclick="daftarStaf()" 
+        disabled
+        class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl text-base shadow-md shadow-emerald-600/20 disabled:shadow-none transition"
+      >
+        Daftar Kehadiran
+      </button>
+    </div>
+
+    <!-- Kotak Mesej Maklum Balas -->
+    <div id="alertBox" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium text-center leading-relaxed"></div>
+
+  </div>
+
+  <script>
+    // PENTING: Gantikan teks di bawah dengan Web App URL (/exec) Google Apps Script anda
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyLvsfaUHkKeBrhub_58jAZjTvyICnxzygeyMa0LoUMI2QORAvr4-M4Jz7zcM0M74OeCg/exec';
+    let currentKod = '';
+
+    document.getElementById('kodStaff').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') cariStaf();
+    });
+
+    function showAlert(msg, type) {
+      const alertBox = document.getElementById('alertBox');
+      alertBox.innerHTML = msg;
+      if (type === 'error') {
+        alertBox.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium text-center leading-relaxed bg-red-50 text-red-700 border border-red-200 block';
+      } else {
+        alertBox.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium text-center leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200 block';
+      }
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').className = 'hidden';
+    }
+
+    async function cariStaf() {
+      const kod = document.getElementById('kodStaff').value.trim();
+      if (!kod) {
+        showAlert('Sila masukkan Kod Staff terlebih dahulu.', 'error');
+        return;
+      }
+
+      hideAlert();
+      document.getElementById('staffSection').classList.add('hidden');
+      const btnSearch = document.getElementById('btnSearch');
+      btnSearch.disabled = true;
+      btnSearch.textContent = 'Mencari...';
+
+      try {
+        const response = await fetch(`${SCRIPT_URL}?action=search&kod=${encodeURIComponent(kod)}`);
+        const res = await response.json();
+
+        btnSearch.disabled = false;
+        btnSearch.textContent = 'Semak';
+
+        if (!res.found) {
+          showAlert('Kod Staff tidak ditemui. Sila semak semula.', 'error');
+          return;
+        }
+
+        if (res.status === 'Registered') {
+          showAlert(`Staf <strong>${res.namaStaff}</strong> sudah didaftarkan sebelum ini (Status: <strong>${res.kategori}</strong>).`, 'error');
+          return;
+        }
+
+        currentKod = res.kodStaff;
+        document.getElementById('dispKod').textContent = res.kodStaff;
+        document.getElementById('dispNama').textContent = res.namaStaff;
+        document.getElementById('dispJabatan').textContent = res.jabatan;
+
+        document.querySelectorAll('input[name="kategori"]').forEach(r => r.checked = false);
+        document.getElementById('btnRegister').disabled = true;
+        document.getElementById('staffSection').classList.remove('hidden');
+
+      } catch (err) {
+        btnSearch.disabled = false;
+        btnSearch.textContent = 'Semak';
+        showAlert('Ralat sambungan ke pelayan. Sila cuba lagi.', 'error');
+      }
+    }
+
+    function semakPilihan() {
+      const selected = document.querySelector('input[name="kategori"]:checked');
+      document.getElementById('btnRegister').disabled = !selected;
+    }
+
+    async function daftarStaf() {
+      const selected = document.querySelector('input[name="kategori"]:checked');
+      if (!selected) return;
+
+      const kategori = selected.value;
+      const btnReg = document.getElementById('btnRegister');
+      btnReg.disabled = true;
+      btnReg.textContent = 'Mendaftar...';
+      hideAlert();
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ kodStaff: currentKod, kategori: kategori })
+        });
+        const res = await response.json();
+
+        btnReg.textContent = 'Daftar Kehadiran';
+        if (res.success) {
+          showAlert(res.message, 'success');
+          document.getElementById('staffSection').classList.add('hidden');
+          document.getElementById('kodStaff').value = '';
+        } else {
+          btnReg.disabled = false;
+          showAlert(res.message, 'error');
+        }
+      } catch (err) {
+        btnReg.disabled = false;
+        btnReg.textContent = 'Daftar Kehadiran';
+        showAlert('Ralat pendaftaran berlaku. Sila cuba lagi.', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
