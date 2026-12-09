@@ -285,7 +285,7 @@
                     <span class="hidden xl:inline" id="text-test-cheer">Uji Sorakan</span>
                 </button>
 
-                <!-- Bunyi -->
+                <!-- Bunyi Utama -->
                 <button id="btn-mute" onclick="toggleMute()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-royal-800 dark:hover:bg-royal-700 border border-slate-300 dark:border-royal-700 text-blue-900 dark:text-amber-400 transition flex items-center gap-2 text-sm font-medium">
                     <i id="icon-mute" class="fa-solid fa-volume-high"></i>
                     <span class="hidden lg:inline" id="text-mute">Bunyi: Hidup</span>
@@ -333,7 +333,7 @@
                     <span id="badge-count" class="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-bold px-2.5 py-1 rounded-full">0 Peserta</span>
                 </div>
 
-                <!-- KOTAK PILIHAN TARIK DATA GOOGLE SHEET (OPTION 1: TETAP, OPTION 2: SEMUA) -->
+                <!-- KOTAK PILIHAN TARIK DATA GOOGLE SHEET (OPTION 1 = TETAP, OPTION 2 = SEMUA) -->
                 <div class="bg-slate-50 dark:bg-royal-950/90 border border-amber-500/40 rounded-xl p-3 mb-3 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span id="lbl-sheet-source" class="text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-amber-400 flex items-center gap-1.5">
@@ -386,7 +386,7 @@
                 <!-- Kandungan Tab 1: Senarai Peserta -->
                 <div id="panel-manual" class="space-y-2.5">
                     <p id="lbl-textarea-hint" class="text-xs text-slate-600 dark:text-slate-400">Format: <strong class="text-slate-900 dark:text-slate-200">KOD STAF - NAMA STAF</strong>:</p>
-                    <textarea id="textarea-participants" rows="5" placeholder="P0003 - ABDUL RAHIM BIN KHAIRON&#10;S0039 - AJRUN 'AZIM BIN KHAIRUL ANUAR" 
+                    <textarea id="textarea-participants" rows="4" placeholder="P0003 - ABDUL RAHIM BIN KHAIRON&#10;S0039 - AJRUN 'AZIM BIN KHAIRUL ANUAR" 
                         class="w-full bg-slate-50 dark:bg-royal-950 border border-slate-300 dark:border-royal-700 focus:border-blue-700 dark:focus:border-amber-400 rounded-xl p-3 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 outline-none transition resize-y font-mono"></textarea>
                     
                     <div class="grid grid-cols-2 gap-2">
@@ -430,7 +430,7 @@
                 </div>
             </section>
 
-            <!-- Kad 2: Tetapan Cabutan & Hadiah -->
+            <!-- Kad 2: Tetapan Cabutan, Hadiah & Kawalan Audio -->
             <section class="bg-white dark:bg-royal-900 border border-slate-200 dark:border-royal-700/70 rounded-2xl p-4 shadow-xl space-y-4 transition-colors">
                 <h2 id="title-settings" class="font-bold text-blue-950 dark:text-white flex items-center gap-2 text-base">
                     <i class="fa-solid fa-sliders text-amber-500 dark:text-amber-400"></i> <span>Tetapan Cabutan</span>
@@ -497,54 +497,60 @@
                         <label id="lbl-draw-count" for="input-draw-count" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Bilangan Pemenang Serentak</label>
                         <span id="draw-count-label" class="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">10 Orang</span>
                     </div>
-                    <input type="range" id="input-draw-count" min="1" max="10" value="10" oninput="updateDrawCountLabel(this.value, true)"
+                    <input type="range" id="input-draw-count" min="1" max="10" value="10" oninput="onDrawCountSliderChange(this.value)"
                         class="w-full accent-amber-500 cursor-pointer">
                     <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                        <span>1 (Spinning Wheel)</span>
-                        <span>5</span>
-                        <span>10 (Kotak Misteri)</span>
+                        <span>1 (Wheel)</span>
+                        <span>5 (Kotak)</span>
+                        <span>10 (Kotak)</span>
                     </div>
                 </div>
 
-                <!-- Pilihan Singkir Pemenang -->
+                <!-- Pilihan Singkir Pemenang (Auto-OFF untuk Puspanita & Usahawan) -->
                 <div class="flex items-center justify-between bg-slate-50 dark:bg-royal-950/70 p-3 rounded-xl border border-slate-200 dark:border-royal-800">
                     <div>
-                        <span id="lbl-remove-win" class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Singkir Pemenang</span>
-                        <span id="lbl-remove-win-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Elak menang dua kali</span>
+                        <span id="lbl-remove-win" class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Singkir Pemenang LPNM</span>
+                        <span id="lbl-remove-win-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Auto-OFF utk Puspanita & Usahawan</span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="toggle-remove-winner" checked class="sr-only peer">
+                        <input type="checkbox" id="toggle-remove-winner" checked onchange="onRemoveWinnerToggleChange()" class="sr-only peer">
                         <div class="w-10 h-5 bg-slate-300 dark:bg-royal-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
                     </label>
                 </div>
 
-                <!-- Kawalan Audio Berasingan: Tepukan & Siulan -->
+                <!-- Kawalan Audio Berasingan (Tepukan vs Siulan) -->
                 <div class="bg-slate-50 dark:bg-royal-950/70 p-3 rounded-xl border border-slate-200 dark:border-royal-800 space-y-2.5">
-                    <span id="lbl-audio-split" class="text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-amber-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-volume-high"></i> Kawalan Kesan Bunyi
+                    <span id="lbl-audio-settings" class="text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-music"></i> Kawalan Bunyi Keraian
                     </span>
 
-                    <!-- Suis Bunyi Tepukan -->
+                    <!-- Suis 1: Bunyi Tepukan -->
                     <div class="flex items-center justify-between">
-                        <div>
-                            <span id="lbl-sound-clap" class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Bunyi Tepukan</span>
-                            <span id="lbl-sound-clap-sub" class="text-[10px] text-slate-500 dark:text-slate-400">Tepukan gemuruh dewan</span>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-hands-clapping text-amber-600 dark:text-amber-400 text-xs w-4 text-center"></i>
+                            <div>
+                                <span id="lbl-applause" class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Bunyi Tepukan</span>
+                                <span id="lbl-applause-sub" class="text-[10px] text-slate-500 dark:text-slate-400">Tepukan gemuruh dewan</span>
+                            </div>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="toggle-sound-clap" checked onchange="saveAudioPreferences()" class="sr-only peer">
-                            <div class="w-10 h-5 bg-slate-300 dark:bg-royal-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            <input type="checkbox" id="toggle-applause" checked onchange="saveAudioPreferences()" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-300 dark:bg-royal-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                         </label>
                     </div>
 
-                    <!-- Suis Bunyi Siulan & Sorakan -->
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-royal-800/80">
-                        <div>
-                            <span id="lbl-sound-cheer" class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Bunyi Siulan & Sorakan</span>
-                            <span id="lbl-sound-cheer-sub" class="text-[10px] text-slate-500 dark:text-slate-400">Siulan & sorakan penonton</span>
+                    <!-- Suis 2: Bunyi Siulan / Sorakan -->
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-200 dark:border-royal-800/80">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-amber-600 dark:text-amber-400 text-xs w-4 text-center"></i>
+                            <div>
+                                <span id="lbl-cheers" class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Bunyi Siulan & Sorakan</span>
+                                <span id="lbl-cheers-sub" class="text-[10px] text-slate-500 dark:text-slate-400">Siulan & sorakan penonton</span>
+                            </div>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="toggle-sound-cheer" checked onchange="saveAudioPreferences()" class="sr-only peer">
-                            <div class="w-10 h-5 bg-slate-300 dark:bg-royal-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            <input type="checkbox" id="toggle-cheers" checked onchange="saveAudioPreferences()" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-300 dark:bg-royal-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                         </label>
                     </div>
                 </div>
@@ -623,7 +629,7 @@
                         </span>
                     </div>
 
-                    <!-- Mod Pantas Khusus Kategori Usahawan (10x1 Spinning Wheel vs 1x10 Kotak Misteri) -->
+                    <!-- Mod Pantas Khusus Kategori Usahawan (1x10 vs 10x1) -->
                     <div id="usahawan-mode-bar" class="hidden items-center gap-2 bg-royal-950/90 border border-amber-400/60 px-3 py-1.5 rounded-xl shadow-lg">
                         <span class="text-[11px] font-bold text-amber-300 uppercase"><i class="fa-solid fa-bolt mr-1"></i>Mod Usahawan (10 Hadiah):</span>
                         <button type="button" id="btn-usa-10x1" onclick="setUsahawanSubMode(1)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-royal-950 shadow transition">
@@ -704,7 +710,7 @@
                                 <i class="fa-solid fa-dharmachakra text-amber-400 animate-spin"></i> Roda Sedang Berputar...
                             </span>
                             <span id="wheel-countdown-display" class="font-display text-xl sm:text-2xl text-white bg-blue-950 border border-amber-500/60 px-3 py-0.5 rounded-lg shadow">
-                                5.0s
+                                2.5s
                             </span>
                         </div>
                         <div class="w-full h-3 bg-slate-300 dark:bg-royal-950 rounded-full p-0.5 border border-slate-400 dark:border-royal-700 overflow-hidden shadow-inner">
@@ -714,7 +720,7 @@
                 </div>
 
                 <!-- Slot Paparan Pemenang -->
-                <div id="slots-grid" class="w-full grid grid-cols-1 gap-3.5 place-items-center"></div>
+                <div id="slots-grid" class="w-full grid grid-cols-1 gap-4 place-items-center"></div>
             </div>
 
             <!-- Bahagian Bawah Pentas: Pilihan Gaya, Masa Fleksibel & Butang Mula -->
@@ -736,13 +742,13 @@
                         </div>
                     </div>
 
-                    <!-- Kawalan Segmen Pilihan Tempoh Masa + Input Bebas -->
+                    <!-- Kawalan Pilihan Tempoh Masa Fleksibel (2.5s / 5s / 10s / 15s + Input Bebas) -->
                     <div class="flex items-center gap-1.5 bg-slate-200/95 dark:bg-royal-950/95 border border-slate-300 dark:border-royal-700/80 px-2.5 py-1.5 rounded-2xl shadow">
                         <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mr-0.5">
                             <i class="fa-solid fa-stopwatch text-amber-600 dark:text-amber-400"></i> <span id="lbl-time">Masa:</span>
                         </span>
-                        <div class="inline-flex rounded-xl bg-white dark:bg-royal-900 p-1 border border-slate-300 dark:border-royal-800 items-center gap-0.5" role="group">
-                            <button type="button" onclick="setDrawDuration(2.5)" id="dur-btn-2_5" class="dur-btn px-2 py-1 rounded-lg text-xs font-bold bg-amber-500 text-royal-950 shadow transition">
+                        <div class="inline-flex items-center rounded-xl bg-white dark:bg-royal-900 p-1 border border-slate-300 dark:border-royal-800 gap-0.5" role="group">
+                            <button type="button" onclick="setDrawDuration(2.5)" id="dur-btn-2.5" class="dur-btn px-2 py-1 rounded-lg text-xs font-bold bg-amber-500 text-royal-950 shadow transition">
                                 2.5s
                             </button>
                             <button type="button" onclick="setDrawDuration(5)" id="dur-btn-5" class="dur-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
@@ -754,10 +760,10 @@
                             <button type="button" onclick="setDrawDuration(15)" id="dur-btn-15" class="dur-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
                                 15s
                             </button>
-                            <div class="flex items-center pl-1 ml-0.5 border-l border-slate-300 dark:border-royal-700">
-                                <input type="number" id="custom-duration-input" min="1" max="60" step="0.5" value="2.5" onchange="setDrawDuration(this.value)"
-                                    class="w-12 bg-slate-100 dark:bg-royal-950 border border-slate-300 dark:border-royal-700 rounded-md px-1.5 py-0.5 text-xs font-bold text-center text-slate-900 dark:text-amber-300 outline-none">
-                                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-0.5 pr-1">s</span>
+                            <div class="flex items-center pl-1 border-l border-slate-300 dark:border-royal-700 ml-0.5">
+                                <input type="number" id="custom-duration-input" value="2.5" min="1" max="60" step="0.5" onchange="setDrawDuration(this.value)"
+                                    class="w-12 bg-slate-100 dark:bg-royal-950 text-slate-900 dark:text-amber-300 font-bold text-xs text-center rounded-md py-1 px-1 border border-slate-300 dark:border-royal-700 focus:border-amber-400 outline-none">
+                                <span class="text-[10px] font-bold text-slate-500 ml-0.5 pr-1">s</span>
                             </div>
                         </div>
                     </div>
@@ -821,52 +827,92 @@
         const SHEET_MASTER_DATA = 'Data';
         const SHEET_LUCKY_DRAW = 'LuckyDraw';
 
-        // Senarai Kod Staf yang dikecualikan untuk Cabutan Bertuah LPNM (100-21 & 20-1)
-        const EXCLUDED_LPNM_100_CODES = new Set([
+        // Senarai Kod Staf yang TIDAK LAYAK untuk Cabutan Bertuah LPNM (100-21 & 20-1)
+        const EXCLUDED_LPNM_CODES = new Set([
             'P0448', 'P0449', 'P0450', 'P0451', 'P0452', 'P0453', 'P0454'
         ]);
+
+        function isExcludedForLPNM(entry) {
+            if (!entry) return false;
+            const upper = String(entry).trim().toUpperCase();
+            const codePart = upper.split('-')[0].trim();
+            if (EXCLUDED_LPNM_CODES.has(codePart)) return true;
+            for (const code of EXCLUDED_LPNM_CODES) {
+                if (upper.startsWith(code + ' ') || upper.startsWith(code + '-')) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function isLPNMCategory(catName) {
+            return catName === 'Cabutan Bertuah LPNM (Hadiah 100 - 21)' ||
+                   catName === 'Cabutan Bertuah LPNM (Hadiah 20 - 1)';
+        }
+
+        function isOpenSponsoredCategory(catName) {
+            return catName === 'Cabutan Bertuah Khas (Sponsored by Puspanita)' ||
+                   catName === 'Cabutan Bertuah Khas (Sponsored by Usahawan)';
+        }
 
         // Preset Konfigurasi Kategori Khas Acara LPNM
         const CATEGORY_PRESETS = {
             'Cabutan Bertuah LPNM (Hadiah 100 - 21)': {
                 source: 'tetap',
                 drawCount: 10,
-                quota: 80,
-                startRank: 100,
+                totalQuota: 80,
                 duration: 2.5,
-                mode: 'box',
-                excludeSpecialCodes: true
+                startNumber: 100,
+                autoRemoveWinner: true
             },
             'Cabutan Bertuah LPNM (Hadiah 20 - 1)': {
                 source: 'tetap',
                 drawCount: 1,
-                quota: 20,
-                startRank: 20,
+                totalQuota: 20,
                 duration: 5,
-                mode: 'wheel',
-                excludeSpecialCodes: true
+                startNumber: 20,
+                autoRemoveWinner: true
             },
             'Cabutan Bertuah Khas (Sponsored by Puspanita)': {
                 source: 'all',
                 drawCount: 1,
-                quota: 1,
-                startRank: null,
-                duration: 5,
-                mode: 'wheel',
-                excludeSpecialCodes: false
+                totalQuota: 1,
+                duration: 10,
+                startNumber: null,
+                autoRemoveWinner: false
             },
             'Cabutan Bertuah Khas (Sponsored by Usahawan)': {
                 source: 'all',
                 drawCount: 1,
-                quota: 10,
-                startRank: null,
+                totalQuota: 10,
                 duration: 5,
-                mode: 'wheel',
-                excludeSpecialCodes: false
+                startNumber: null,
+                autoRemoveWinner: false
             }
         };
 
         const DEFAULT_PRIZE_CATEGORIES = Object.keys(CATEGORY_PRESETS);
+
+        const WHEEL_COLORS = [
+            '#1e3a8a', '#d97706', '#047857', '#b91c1c',
+            '#4338ca', '#b45309', '#0f766e', '#6d28d9',
+            '#1d4ed8', '#c2410c', '#15803d', '#be123c'
+        ];
+
+        const STORAGE_KEYS = {
+            PARTICIPANTS: 'lpnm_ld_2026_participants_v5',
+            WINNERS: 'lpnm_ld_2026_winners_v5',
+            TITLE: 'lpnm_ld_2026_title_v5',
+            CATEGORIES: 'lpnm_ld_2026_categories_v5',
+            SELECTED_CATEGORY: 'lpnm_ld_2026_selected_cat_v5',
+            DURATION: 'lpnm_ld_2026_duration_v5',
+            ANIM_MODE: 'lpnm_ld_2026_anim_mode_v5',
+            LANG: 'lpnm_ld_2026_lang_v5',
+            THEME: 'lpnm_ld_2026_theme_v5',
+            SHEET_SOURCE: 'lpnm_ld_2026_sheet_source_v5',
+            AUDIO_APPLAUSE: 'lpnm_ld_2026_audio_applause_v5',
+            AUDIO_CHEERS: 'lpnm_ld_2026_audio_cheers_v5'
+        };
 
         const I18N = {
             ms: {
@@ -878,20 +924,28 @@
                 testCheer: 'Uji Sorakan',
                 soundOn: 'Bunyi: Hidup',
                 soundOff: 'Bunyi: Senyap',
-                presenterOn: 'Mod Projektor',
-                presenterOff: 'Keluar Projektor',
+                projEnter: 'Mod Projektor',
+                projExit: 'Keluar Projektor',
                 participantsTitle: 'Senarai Peserta',
                 participantUnit: 'Peserta',
-                sheetSourceTitle: 'Tarik Data Google Sheet',
+                sheetSourceLbl: 'Tarik Data Google Sheet',
                 opt1Title: '1. Registered & Tetap Sahaja',
                 opt1Sub: 'Sumber: Tab "LuckyDraw"',
                 opt2Title: '2. Semua Registered (Tetap & Kontrak)',
                 opt2Sub: 'Sumber: Tab "Data" (Status = Registered)',
+                badgeOpt1: 'Option 1: Tetap',
+                badgeOpt2: 'Option 2: Semua',
                 tabManual: 'Senarai Aktif',
                 tabRange: 'Julat Nombor',
                 textareaHint: 'Format: <strong class="text-slate-900 dark:text-slate-200">KOD STAF - NAMA STAF</strong>:',
                 dedupBtn: 'Tapis Pendua',
                 clearBtn: 'Kosongkan',
+                prefixLbl: 'Awalan (Pilihan)',
+                startLbl: 'Nombor Mula',
+                endLbl: 'Nombor Tamat',
+                padLbl: 'Sifar di hadapan (cth: 001, 002)',
+                replaceBtn: 'Ganti Senarai',
+                appendBtn: '+ Tambah',
                 settingsTitle: 'Tetapan Cabutan',
                 prizeCatLbl: 'Kategori / Nama Hadiah',
                 catUnit: 'Kategori',
@@ -902,233 +956,456 @@
                 addBtn: 'Tambah',
                 drawCountLbl: 'Bilangan Pemenang Serentak',
                 personUnit: 'Orang',
-                removeWinLbl: 'Singkir Pemenang',
-                removeWinSub: 'Elak menang dua kali',
-                audioSplitTitle: 'Kawalan Kesan Bunyi',
-                soundClapLbl: 'Bunyi Tepukan',
-                soundClapSub: 'Tepukan gemuruh dewan',
-                soundCheerLbl: 'Bunyi Siulan & Sorakan',
-                soundCheerSub: 'Siulan & sorakan penonton',
+                removeWinLbl: 'Singkir Pemenang LPNM',
+                removeWinSub: 'Auto-OFF utk Puspanita & Usahawan',
+                audioSettingsLbl: 'Kawalan Bunyi Keraian',
+                applauseLbl: 'Bunyi Tepukan',
+                applauseSub: 'Tepukan gemuruh dewan',
+                cheersLbl: 'Bunyi Siulan & Sorakan',
+                cheersSub: 'Siulan & sorakan penonton',
                 defaultEventTitle: 'MAJLIS MAKAN MALAM LPNM',
                 styleLbl: 'Gaya:',
-                modeBox: 'Kotak Misteri',
+                boxMode: 'Kotak Misteri',
                 timeLbl: 'Masa:',
                 startDrawBtn: 'MULA CABUTAN',
-                nextDrawBtn: 'CABUTAN SETERUSNYA',
-                quotaDoneBtn: 'KUOTA KATEGORI SELESAI',
+                drawingBtn: 'SEDANG MENCABUT...',
+                quotaFullBtn: 'KUOTA KATEGORI SELESAI',
                 randomAlgo: 'Rawak Tulen (Fisher-Yates)',
-                remainingText: (n) => `${n} penyertaan berbaki`,
+                remainingSuffix: 'penyertaan berbaki',
                 winnersTitle: 'Rekod Pemenang',
                 winnerUnit: 'Pemenang',
                 copyBtn: 'Salin Senarai',
                 csvBtn: 'Eksport CSV',
                 voidHint: 'Batal pemenang jika tidak hadir',
                 resetWinBtn: 'Reset Rekod',
-                readyBox: 'Sedia untuk menggoncang kotak misteri',
-                readyWheel: 'Sedia untuk memutar roda bertuah',
-                emptyWinners: 'Belum ada pemenang dicabut.<br>Tekan <strong>Mula Cabutan</strong> untuk bermula.'
+                readyTitle: 'SEDIA UNTUK CABUTAN',
+                readySub: 'Tekan butang MULA CABUTAN di bawah',
+                noWinnerTitle: 'Tiada Rekod Pemenang',
+                noWinnerSub: 'Tekan "MULA CABUTAN" untuk memilih pemenang.',
+                shakingMsg: 'Menggoncang Kotak...',
+                spinningMsg: 'Roda Sedang Berputar...',
+                winnerTag: 'PEMENANG',
+                voidBtnTitle: 'Batal / Tidak Hadir',
+                confirmTitle: 'Pengesahan Tindakan',
+                cancelBtn: 'Batal',
+                yesBtn: 'Ya, Teruskan'
             },
             en: {
                 sportTag: 'SPORTS & APPRECIATION 2026',
                 appName: 'MPIB <span class="text-amber-600 dark:text-amber-400">LUCKY DRAW</span>',
                 themeLight: 'Light Mode',
                 themeDark: 'Dark Mode',
-                activePool: 'Active Pool:',
+                activePool: 'Active Entries:',
                 testCheer: 'Test Cheer',
                 soundOn: 'Sound: On',
                 soundOff: 'Sound: Muted',
-                presenterOn: 'Projector Mode',
-                presenterOff: 'Exit Projector',
+                projEnter: 'Projector Mode',
+                projExit: 'Exit Projector',
                 participantsTitle: 'Participants List',
                 participantUnit: 'Entries',
-                sheetSourceTitle: 'Pull Google Sheet Data',
+                sheetSourceLbl: 'Fetch Google Sheet Data',
                 opt1Title: '1. Registered & Permanent Only',
                 opt1Sub: 'Source: "LuckyDraw" Tab',
                 opt2Title: '2. All Registered (Perm & Contract)',
                 opt2Sub: 'Source: "Data" Tab (Status = Registered)',
+                badgeOpt1: 'Option 1: Perm',
+                badgeOpt2: 'Option 2: All',
                 tabManual: 'Active List',
                 tabRange: 'Number Range',
-                textareaHint: 'Format: <strong class="text-slate-900 dark:text-slate-200">STAFF ID - STAFF NAME</strong>:',
-                dedupBtn: 'Deduplicate',
+                textareaHint: 'Format: <strong class="text-slate-900 dark:text-slate-200">STAFF CODE - STAFF NAME</strong>:',
+                dedupBtn: 'Remove Dupes',
                 clearBtn: 'Clear All',
+                prefixLbl: 'Prefix (Optional)',
+                startLbl: 'Start Number',
+                endLbl: 'End Number',
+                padLbl: 'Leading zeros (e.g., 001, 002)',
+                replaceBtn: 'Replace List',
+                appendBtn: '+ Append',
                 settingsTitle: 'Draw Settings',
-                prizeCatLbl: 'Prize Category / Title',
+                prizeCatLbl: 'Prize Category / Name',
                 catUnit: 'Categories',
                 renameCatLbl: 'Edit Selected Category Name:',
                 saveBtn: 'Save',
                 addCatHint: 'Add new prize category:',
-                addCatPlaceholder: 'E.g., Special Director Prize...',
+                addCatPlaceholder: 'E.g., DG Special Prize...',
                 addBtn: 'Add',
-                drawCountLbl: 'Winners Per Draw',
+                drawCountLbl: 'Simultaneous Winners',
                 personUnit: 'Winners',
-                removeWinLbl: 'Remove Winner',
-                removeWinSub: 'Prevent winning twice',
-                audioSplitTitle: 'Sound Effects Control',
-                soundClapLbl: 'Applause Sound',
-                soundClapSub: 'Hall applause & clapping',
-                soundCheerLbl: 'Whistle & Cheer Sound',
-                soundCheerSub: 'Crowd cheering & whistles',
+                removeWinLbl: 'Exclude LPNM Winners',
+                removeWinSub: 'Auto-OFF for Puspanita & Usahawan',
+                audioSettingsLbl: 'Celebration Sound Controls',
+                applauseLbl: 'Applause Sound',
+                applauseSub: 'Hall applause effect',
+                cheersLbl: 'Whistles & Cheers',
+                cheersSub: 'Crowd whistles & cheers',
                 defaultEventTitle: 'MPIB ANNUAL DINNER 2026',
                 styleLbl: 'Style:',
-                modeBox: 'Mystery Box',
-                timeLbl: 'Time:',
-                startDrawBtn: 'START DRAW',
-                nextDrawBtn: 'NEXT DRAW',
-                quotaDoneBtn: 'CATEGORY QUOTA COMPLETED',
+                boxMode: 'Mystery Box',
+                timeLbl: 'Duration:',
+                startDrawBtn: 'START LUCKY DRAW',
+                drawingBtn: 'DRAWING...',
+                quotaFullBtn: 'CATEGORY QUOTA COMPLETED',
                 randomAlgo: 'True Random (Fisher-Yates)',
-                remainingText: (n) => `${n} entries remaining`,
-                winnersTitle: 'Winners Log',
+                remainingSuffix: 'entries remaining',
+                winnersTitle: 'Winners Record',
                 winnerUnit: 'Winners',
                 copyBtn: 'Copy List',
                 csvBtn: 'Export CSV',
                 voidHint: 'Void winner if absent',
-                resetWinBtn: 'Reset Log',
-                readyBox: 'Ready to shake the mystery box',
-                readyWheel: 'Ready to spin the lucky wheel',
-                emptyWinners: 'No winners drawn yet.<br>Press <strong>Start Draw</strong> to begin.'
+                resetWinBtn: 'Reset Records',
+                readyTitle: 'READY FOR DRAW',
+                readySub: 'Press the START LUCKY DRAW button below',
+                noWinnerTitle: 'No Winners Yet',
+                noWinnerSub: 'Press "START LUCKY DRAW" to select winners.',
+                shakingMsg: 'Shaking Mystery Box...',
+                spinningMsg: 'Spinning the Wheel...',
+                winnerTag: 'WINNER',
+                voidBtnTitle: 'Void / Absent',
+                confirmTitle: 'Confirm Action',
+                cancelBtn: 'Cancel',
+                yesBtn: 'Yes, Proceed'
             }
         };
 
-        let currentLang = 'ms';
-        let isDarkTheme = true;
         let participants = [];
         let winners = [];
         let prizeCategories = [...DEFAULT_PRIZE_CATEGORIES];
-        let currentPrizeCategory = DEFAULT_PRIZE_CATEGORIES[0];
-        let currentSheetMode = 'tetap';
+        let selectedPrizeCategory = DEFAULT_PRIZE_CATEGORIES[0];
         let isDrawing = false;
         let isMuted = false;
-        let isClapEnabled = true;
-        let isCheerEnabled = true;
         let isPresenterMode = false;
-        let audioCtx = null;
-        let drawDurationSeconds = 2.5;
+        let pendingConfirmAction = null;
+        let drawDurationSec = 2.5;
         let animationMode = 'box';
+        let currentLang = 'ms';
+        let currentTheme = 'dark';
+        let currentSheetSource = 'tetap';
         let wheelAngle = 0;
-        let wheelSegments = [];
-        let lastTickIndex = -1;
+        let wheelEntriesCache = [];
 
-        const WHEEL_COLORS = [
-            '#1e3a8a', '#d97706', '#047857', '#b91c1c',
-            '#1d4ed8', '#b45309', '#0f766e', '#991b1b',
-            '#312e81', '#ca8a04', '#065f46', '#7f1d1d'
-        ];
-
-        // Rujukan DOM
-        const textareaParticipants = document.getElementById('textarea-participants');
-        const badgeCount = document.getElementById('badge-count');
-        const headerParticipantCount = document.getElementById('header-participant-count');
-        const stageRemainingText = document.getElementById('stage-remaining-text');
-        const slotsGrid = document.getElementById('slots-grid');
-        const mysteryBoxStage = document.getElementById('mystery-box-stage');
-        const mysteryBoxWrapper = document.getElementById('mystery-box-wrapper');
-        const mysteryBoxAura = document.getElementById('mystery-box-aura');
-        const mysterySparksContainer = document.getElementById('mystery-sparks-container');
-        const countdownDisplay = document.getElementById('countdown-display');
-        const shakeStatusText = document.getElementById('shake-status-text');
-        const shakeProgressBar = document.getElementById('shake-progress-bar');
-
-        const wheelStage = document.getElementById('wheel-stage');
-        const wheelCanvas = document.getElementById('wheel-canvas');
-        const wheelPointer = document.getElementById('wheel-pointer');
-        const wheelCountdownDisplay = document.getElementById('wheel-countdown-display');
-        const wheelStatusText = document.getElementById('wheel-status-text');
-        const wheelProgressBar = document.getElementById('wheel-progress-bar');
-
-        const btnDraw = document.getElementById('btn-draw');
-        const btnDrawIcon = document.getElementById('btn-draw-icon');
-        const btnDrawText = document.getElementById('btn-draw-text');
-        const winnersList = document.getElementById('winners-list');
-        const winnerCountBadge = document.getElementById('winner-count-badge');
-        const selectPrize = document.getElementById('select-prize');
-        const stagePrizeText = document.getElementById('stage-prize-text');
-        const stageQuotaText = document.getElementById('stage-quota-text');
-        const stageCategoryPills = document.getElementById('stage-category-pills');
-        const categoryCountLabel = document.getElementById('category-count-label');
-        const renameCategoryBox = document.getElementById('rename-category-box');
-        const inputRenameCategory = document.getElementById('input-rename-category');
-        const inputNewCategory = document.getElementById('input-new-category');
-        const inputDrawCount = document.getElementById('input-draw-count');
-        const drawCountLabel = document.getElementById('draw-count-label');
-        const toggleRemoveWinner = document.getElementById('toggle-remove-winner');
-        const toggleSoundClap = document.getElementById('toggle-sound-clap');
-        const toggleSoundCheer = document.getElementById('toggle-sound-cheer');
-        const eventTitleEl = document.getElementById('event-title');
-        const usahawanModeBar = document.getElementById('usahawan-mode-bar');
+        // Kawalan Audio Berasingan (Default: Kedua-duanya ON)
+        let enableApplause = true;
+        let enableCheers = true;
 
         /**
          * ============================================================================
-         * INISIALISASI APLIKASI & TARIKAN DATA AUTOMATIK DARI GOOGLE SHEET
+         * ENJIN AUDIO SINTESIS (WEB AUDIO API) - TEPUKAN & SIULAN BERASINGAN + HD TICK
          * ============================================================================
          */
-        window.addEventListener('DOMContentLoaded', () => {
-            loadFromLocalStorage();
-            applyTheme(isDarkTheme);
-            applyLanguageUI();
-            renderPrizeCategoryControls();
-            applyPresetToUI(currentPrizeCategory, false);
-            renderWinnersList();
-            setAnimationMode(animationMode);
-            setDrawDuration(drawDurationSeconds);
+        let audioCtx = null;
 
-            // Tarik data terkini dari Google Sheet (Option 1: Tetap) sebaik halaman dibuka
-            fetchSheetData(currentSheetMode, true);
-        });
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function createApplauseNoiseBuffer(durationSec) {
+            const sampleRate = audioCtx.sampleRate;
+            const length = Math.floor(sampleRate * durationSec);
+            const buffer = audioCtx.createBuffer(2, length, sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const data = buffer.getChannelData(ch);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < length; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+                    b6 = white * 0.115926;
+                    data[i] = pink * 0.75 + white * 0.25;
+                }
+            }
+            return buffer;
+        }
+
+        // Bunyi Detikan Spinning Wheel HD (Pin Keluli + Ratchet Mekanikal Tanpa Resonans Kayu)
+        function playTickSound(progress = 0.5) {
+            if (isMuted) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            // 1. Ketukan Pin Keluli (Sharp Steel Pin Click - Bandpass 2600Hz)
+            const clickDur = 0.024;
+            const clickBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * clickDur), audioCtx.sampleRate);
+            const clickData = clickBuf.getChannelData(0);
+            for (let i = 0; i < clickData.length; i++) {
+                const env = Math.pow(1 - i / clickData.length, 3.2);
+                clickData[i] = (Math.random() * 2 - 1) * env;
+            }
+            const clickSrc = audioCtx.createBufferSource();
+            clickSrc.buffer = clickBuf;
+
+            const bandpass = audioCtx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.setValueAtTime(2400 + progress * 900, now);
+            bandpass.Q.setValueAtTime(4.0, now);
+
+            const clickGain = audioCtx.createGain();
+            clickGain.gain.setValueAtTime(1.15, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + clickDur);
+
+            clickSrc.connect(bandpass);
+            bandpass.connect(clickGain);
+            clickGain.connect(audioCtx.destination);
+            clickSrc.start(now);
+
+            // 2. Transien Ratchet Jernih (Crisp Mechanical Pitch Sweep)
+            const osc = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const startFreq = 1150 + progress * 450;
+            osc.frequency.setValueAtTime(startFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.032);
+
+            oscGain.gain.setValueAtTime(0.68, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.036);
+        }
+
+        function playCelebrationAudio() {
+            if (isMuted) return;
+            if (!enableApplause && !enableCheers) return;
+
+            initAudio();
+            const now = audioCtx.currentTime;
+            const totalDuration = 3.8;
+
+            // --- 1. BUNYI TEPUKAN GEMURUH DEWAN (DIKUATKAN DENGAN COMPRESSOR) ---
+            if (enableApplause) {
+                const applauseBus = audioCtx.createGain();
+                applauseBus.gain.setValueAtTime(2.6, now);
+
+                const compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.setValueAtTime(-16, now);
+                compressor.knee.setValueAtTime(12, now);
+                compressor.ratio.setValueAtTime(6, now);
+                compressor.attack.setValueAtTime(0.003, now);
+                compressor.release.setValueAtTime(0.15, now);
+
+                applauseBus.connect(compressor);
+                compressor.connect(audioCtx.destination);
+
+                const sharedNoiseBuffer = createApplauseNoiseBuffer(totalDuration);
+
+                const bedSrc = audioCtx.createBufferSource();
+                bedSrc.buffer = sharedNoiseBuffer;
+                const bedFilter = audioCtx.createBiquadFilter();
+                bedFilter.type = 'bandpass';
+                bedFilter.frequency.setValueAtTime(1250, now);
+                bedFilter.Q.setValueAtTime(0.65, now);
+
+                const bedGain = audioCtx.createGain();
+                bedGain.gain.setValueAtTime(0.01, now);
+                bedGain.gain.linearRampToValueAtTime(0.75, now + 0.25);
+                bedGain.gain.setValueAtTime(0.72, now + 2.2);
+                bedGain.gain.exponentialRampToValueAtTime(0.001, now + totalDuration);
+
+                bedSrc.connect(bedFilter);
+                bedFilter.connect(bedGain);
+                bedGain.connect(applauseBus);
+                bedSrc.start(now);
+                bedSrc.stop(now + totalDuration);
+
+                // 340 lapisan tepukan individu stereo untuk kesan dewan penuh
+                const totalClaps = 340;
+                for (let i = 0; i < totalClaps; i++) {
+                    const progress = i / totalClaps;
+                    const delay = Math.pow(progress, 0.88) * 3.1 + Math.random() * 0.08;
+                    const startTime = now + delay;
+                    const clapDur = 0.055 + Math.random() * 0.04;
+
+                    let envelopeScale = 1.0;
+                    if (delay < 0.25) envelopeScale = delay / 0.25;
+                    else if (delay > 2.2) envelopeScale = Math.max(0.05, 1 - (delay - 2.2) / 1.4);
+
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = sharedNoiseBuffer;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(900 + Math.random() * 1400, startTime);
+                    filter.Q.setValueAtTime(1.1 + Math.random() * 0.9, startTime);
+
+                    const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+                    if (panner) panner.pan.setValueAtTime(Math.random() * 1.8 - 0.9, startTime);
+
+                    const gain = audioCtx.createGain();
+                    const peak = (0.28 + Math.random() * 0.25) * envelopeScale;
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(peak, startTime + 0.004);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + clapDur);
+
+                    src.connect(filter);
+                    if (panner) {
+                        filter.connect(panner);
+                        panner.connect(gain);
+                    } else {
+                        filter.connect(gain);
+                    }
+                    gain.connect(applauseBus);
+
+                    const offset = Math.random() * 1.5;
+                    src.start(startTime, offset, clapDur + 0.02);
+                }
+            }
+
+            // --- 2. BUNYI SIULAN & SORAKAN PENONTON ---
+            if (enableCheers) {
+                const crowdNoiseBuffer = createApplauseNoiseBuffer(totalDuration);
+                const cheerSrc = audioCtx.createBufferSource();
+                cheerSrc.buffer = crowdNoiseBuffer;
+
+                const cheerFilter = audioCtx.createBiquadFilter();
+                cheerFilter.type = 'bandpass';
+                cheerFilter.frequency.setValueAtTime(520, now);
+                cheerFilter.frequency.linearRampToValueAtTime(860, now + 0.5);
+                cheerFilter.frequency.linearRampToValueAtTime(600, now + 3.2);
+                cheerFilter.Q.setValueAtTime(2.6, now);
+
+                const cheerGain = audioCtx.createGain();
+                cheerGain.gain.setValueAtTime(0.001, now);
+                cheerGain.gain.linearRampToValueAtTime(0.32, now + 0.28);
+                cheerGain.gain.setValueAtTime(0.28, now + 1.9);
+                cheerGain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+
+                cheerSrc.connect(cheerFilter);
+                cheerFilter.connect(cheerGain);
+                cheerGain.connect(audioCtx.destination);
+                cheerSrc.start(now);
+                cheerSrc.stop(now + 3.5);
+
+                const whistleConfigs = [
+                    { delay: 0.14, dur: 0.65, fStart: 1550, fPeak: 2450, fEnd: 2150, pan: -0.55 },
+                    { delay: 0.38, dur: 0.72, fStart: 1750, fPeak: 2780, fEnd: 2350, pan: 0.6 },
+                    { delay: 0.72, dur: 0.60, fStart: 1450, fPeak: 2250, fEnd: 1950, pan: -0.25 },
+                    { delay: 1.05, dur: 0.75, fStart: 1850, fPeak: 2880, fEnd: 2450, pan: 0.35 }
+                ];
+
+                whistleConfigs.forEach(w => {
+                    const start = now + w.delay;
+                    const osc = audioCtx.createOscillator();
+                    const wGain = audioCtx.createGain();
+                    const wPan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(w.fStart, start);
+                    osc.frequency.exponentialRampToValueAtTime(w.fPeak, start + w.dur * 0.45);
+                    osc.frequency.exponentialRampToValueAtTime(w.fEnd, start + w.dur);
+
+                    wGain.gain.setValueAtTime(0.001, start);
+                    wGain.gain.linearRampToValueAtTime(0.095, start + 0.08);
+                    wGain.gain.setValueAtTime(0.085, start + w.dur * 0.7);
+                    wGain.gain.exponentialRampToValueAtTime(0.001, start + w.dur);
+
+                    if (wPan) {
+                        wPan.pan.setValueAtTime(w.pan, start);
+                        osc.connect(wPan);
+                        wPan.connect(wGain);
+                    } else {
+                        osc.connect(wGain);
+                    }
+                    wGain.connect(audioCtx.destination);
+
+                    osc.start(start);
+                    osc.stop(start + w.dur + 0.02);
+                });
+            }
+        }
+
+        function testCelebrationSound() {
+            if (isMuted) {
+                showToast(currentLang === 'ms' ? 'Sila hidupkan bunyi (Unmute) dahulu.' : 'Please unmute sound first.', 'warning');
+                return;
+            }
+            if (!enableApplause && !enableCheers) {
+                showToast(currentLang === 'ms' ? 'Sila hidupkan sekurang-kurangnya satu bunyi (Tepukan atau Siulan).' : 'Please enable at least Applause or Cheers.', 'warning');
+                return;
+            }
+            playCelebrationAudio();
+            showToast(currentLang === 'ms' ? 'Memainkan kesan bunyi yang dipilih!' : 'Playing selected celebration audio!', 'success');
+        }
+
+        function saveAudioPreferences() {
+            enableApplause = document.getElementById('toggle-applause').checked;
+            enableCheers = document.getElementById('toggle-cheers').checked;
+            localStorage.setItem(STORAGE_KEYS.AUDIO_APPLAUSE, enableApplause ? '1' : '0');
+            localStorage.setItem(STORAGE_KEYS.AUDIO_CHEERS, enableCheers ? '1' : '0');
+        }
+
+        function loadAudioPreferences() {
+            const savedApp = localStorage.getItem(STORAGE_KEYS.AUDIO_APPLAUSE);
+            const savedChr = localStorage.getItem(STORAGE_KEYS.AUDIO_CHEERS);
+            enableApplause = savedApp === null ? true : savedApp === '1';
+            enableCheers = savedChr === null ? true : savedChr === '1';
+            document.getElementById('toggle-applause').checked = enableApplause;
+            document.getElementById('toggle-cheers').checked = enableCheers;
+        }
 
         /**
          * ============================================================================
-         * FUNGSI PENGAWALAN TEMA (CERAH / GELAP) & DWI-BAHASA (BM / EN)
+         * KAWALAN TEMA CERAH / GELAP & DWI-BAHASA (BM / EN)
          * ============================================================================
          */
         function toggleTheme() {
-            isDarkTheme = !isDarkTheme;
-            applyTheme(isDarkTheme);
-            localStorage.setItem('lpnm_ld_theme', isDarkTheme ? 'dark' : 'light');
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem(STORAGE_KEYS.THEME, currentTheme);
+            applyTheme();
         }
 
-        function applyTheme(dark) {
+        function applyTheme() {
             const htmlEl = document.documentElement;
             const bodyEl = document.getElementById('main-body');
-            const iconTheme = document.getElementById('icon-theme');
-            const textTheme = document.getElementById('text-theme');
+            const titleEl = document.getElementById('event-title');
+            const iconEl = document.getElementById('icon-theme');
+            const textEl = document.getElementById('text-theme');
             const t = I18N[currentLang];
 
-            if (dark) {
-                htmlEl.classList.add('dark');
-                bodyEl.classList.remove('sport-bg-light');
-                bodyEl.classList.add('sport-bg-dark');
-                if (iconTheme) iconTheme.className = 'fa-solid fa-sun';
-                if (textTheme) textTheme.innerText = t.themeLight;
-                if (eventTitleEl) {
-                    eventTitleEl.classList.remove('gold-gradient-text-light');
-                    eventTitleEl.classList.add('gold-gradient-text-dark');
-                }
-            } else {
+            if (currentTheme === 'light') {
                 htmlEl.classList.remove('dark');
                 bodyEl.classList.remove('sport-bg-dark');
                 bodyEl.classList.add('sport-bg-light');
-                if (iconTheme) iconTheme.className = 'fa-solid fa-moon';
-                if (textTheme) textTheme.innerText = t.themeDark;
-                if (eventTitleEl) {
-                    eventTitleEl.classList.remove('gold-gradient-text-dark');
-                    eventTitleEl.classList.add('gold-gradient-text-light');
-                }
-            }
-            if (!isDrawing && slotsGrid.children.length === 0) {
-                renderIdleSlotCards();
+                titleEl.classList.remove('gold-gradient-text-dark');
+                titleEl.classList.add('gold-gradient-text-light');
+                iconEl.className = 'fa-solid fa-moon text-blue-900';
+                textEl.textContent = t.themeDark;
+            } else {
+                htmlEl.classList.add('dark');
+                bodyEl.classList.remove('sport-bg-light');
+                bodyEl.classList.add('sport-bg-dark');
+                titleEl.classList.remove('gold-gradient-text-light');
+                titleEl.classList.add('gold-gradient-text-dark');
+                iconEl.className = 'fa-solid fa-sun text-amber-400';
+                textEl.textContent = t.themeLight;
             }
         }
 
         function setLanguage(lang) {
             currentLang = lang;
-            localStorage.setItem('lpnm_ld_lang', lang);
+            localStorage.setItem(STORAGE_KEYS.LANG, lang);
+            applyLanguage();
+        }
 
+        function applyLanguage() {
+            const t = I18N[currentLang];
             const btnMs = document.getElementById('lang-btn-ms');
             const btnEn = document.getElementById('lang-btn-en');
             const logoBm = document.getElementById('logo-bm-container');
             const logoEn = document.getElementById('logo-en-container');
 
-            if (lang === 'ms') {
+            if (currentLang === 'ms') {
                 btnMs.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-royal-950 shadow transition';
                 btnEn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
                 logoBm.classList.remove('hidden');
@@ -1144,387 +1421,419 @@
                 logoBm.classList.remove('flex');
             }
 
-            applyLanguageUI();
-            renderPrizeCategoryControls();
-            renderWinnersList();
-            updateParticipantCounters();
-            if (!isDrawing) renderIdleSlotCards();
-        }
-
-        function applyLanguageUI() {
-            const t = I18N[currentLang];
-            document.getElementById('header-sport-tag').innerText = t.sportTag;
+            document.getElementById('header-sport-tag').textContent = t.sportTag;
             document.getElementById('header-app-name').innerHTML = t.appName;
-            document.getElementById('text-theme').innerText = isDarkTheme ? t.themeLight : t.themeDark;
-            document.getElementById('lbl-active-pool').innerText = t.activePool;
-            document.getElementById('text-test-cheer').innerText = t.testCheer;
-            document.getElementById('text-mute').innerText = isMuted ? t.soundOff : t.soundOn;
-            document.getElementById('text-presenter').innerText = isPresenterMode ? t.presenterOff : t.presenterOn;
-            document.getElementById('title-participants').querySelector('span').innerText = t.participantsTitle;
-            document.getElementById('lbl-sheet-source').innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> ${t.sheetSourceTitle}`;
-            document.getElementById('opt1-title').innerText = t.opt1Title;
-            document.getElementById('opt1-sub').innerText = t.opt1Sub;
-            document.getElementById('opt2-title').innerText = t.opt2Title;
-            document.getElementById('opt2-sub').innerText = t.opt2Sub;
-            document.getElementById('tab-manual-txt').innerText = t.tabManual;
-            document.getElementById('tab-range-txt').innerText = t.tabRange;
+            document.getElementById('lbl-active-pool').textContent = t.activePool;
+            document.getElementById('text-test-cheer').textContent = t.testCheer;
+            document.getElementById('text-mute').textContent = isMuted ? t.soundOff : t.soundOn;
+            document.getElementById('text-presenter').textContent = isPresenterMode ? t.projExit : t.projEnter;
+
+            document.querySelector('#title-participants span').textContent = t.participantsTitle;
+            document.getElementById('lbl-sheet-source').innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> ${t.sheetSourceLbl}`;
+            document.getElementById('opt1-title').textContent = t.opt1Title;
+            document.getElementById('opt1-sub').textContent = t.opt1Sub;
+            document.getElementById('opt2-title').textContent = t.opt2Title;
+            document.getElementById('opt2-sub').textContent = t.opt2Sub;
+
+            document.getElementById('tab-manual-txt').textContent = t.tabManual;
+            document.getElementById('tab-range-txt').textContent = t.tabRange;
             document.getElementById('lbl-textarea-hint').innerHTML = t.textareaHint;
-            document.getElementById('btn-dedup-txt').innerText = t.dedupBtn;
-            document.getElementById('btn-clear-txt').innerText = t.clearBtn;
-            document.getElementById('title-settings').querySelector('span').innerText = t.settingsTitle;
-            document.getElementById('lbl-prize-cat').innerText = t.prizeCatLbl;
-            document.getElementById('lbl-rename-cat').innerText = t.renameCatLbl;
-            document.getElementById('btn-save-cat').innerText = t.saveBtn;
-            document.getElementById('lbl-add-cat-hint').innerText = t.addCatHint;
-            inputNewCategory.placeholder = t.addCatPlaceholder;
-            document.getElementById('btn-add-cat').querySelector('span').innerText = t.addBtn;
-            document.getElementById('lbl-draw-count').innerText = t.drawCountLbl;
-            document.getElementById('lbl-remove-win').innerText = t.removeWinLbl;
-            document.getElementById('lbl-remove-win-sub').innerText = t.removeWinSub;
-            document.getElementById('lbl-audio-split').innerHTML = `<i class="fa-solid fa-volume-high"></i> ${t.audioSplitTitle}`;
-            document.getElementById('lbl-sound-clap').innerText = t.soundClapLbl;
-            document.getElementById('lbl-sound-clap-sub').innerText = t.soundClapSub;
-            document.getElementById('lbl-sound-cheer').innerText = t.soundCheerLbl;
-            document.getElementById('lbl-sound-cheer-sub').innerText = t.soundCheerSub;
-            document.getElementById('lbl-style').innerText = t.styleLbl;
-            document.getElementById('mode-box-txt').innerText = t.modeBox;
-            document.getElementById('lbl-time').innerText = t.timeLbl;
-            document.getElementById('lbl-random-algo').innerText = t.randomAlgo;
-            document.getElementById('title-winners').querySelector('span').innerText = t.winnersTitle;
-            document.getElementById('btn-copy-txt').innerText = t.copyBtn;
-            document.getElementById('btn-csv-txt').innerText = t.csvBtn;
-            document.getElementById('lbl-void-hint').innerText = t.voidHint;
-            document.getElementById('btn-reset-win-txt').innerText = t.resetWinBtn;
+            document.getElementById('btn-dedup-txt').textContent = t.dedupBtn;
+            document.getElementById('btn-clear-txt').textContent = t.clearBtn;
 
-            const savedTitle = localStorage.getItem('lpnm_ld_event_title');
+            document.getElementById('lbl-prefix').textContent = t.prefixLbl;
+            document.getElementById('lbl-start').textContent = t.startLbl;
+            document.getElementById('lbl-end').textContent = t.endLbl;
+            document.getElementById('lbl-pad').textContent = t.padLbl;
+            document.getElementById('btn-range-replace').textContent = t.replaceBtn;
+            document.getElementById('btn-range-append').textContent = t.appendBtn;
+
+            document.querySelector('#title-settings span').textContent = t.settingsTitle;
+            document.getElementById('lbl-prize-cat').textContent = t.prizeCatLbl;
+            document.getElementById('lbl-rename-cat').textContent = t.renameCatLbl;
+            document.getElementById('btn-save-cat').textContent = t.saveBtn;
+            document.getElementById('lbl-add-cat-hint').textContent = t.addCatHint;
+            document.getElementById('input-new-category').placeholder = t.addCatPlaceholder;
+            document.querySelector('#btn-add-cat span').textContent = t.addBtn;
+
+            document.getElementById('lbl-draw-count').textContent = t.drawCountLbl;
+            document.getElementById('lbl-remove-win').textContent = t.removeWinLbl;
+            document.getElementById('lbl-remove-win-sub').textContent = t.removeWinSub;
+
+            document.getElementById('lbl-audio-settings').innerHTML = `<i class="fa-solid fa-music"></i> ${t.audioSettingsLbl}`;
+            document.getElementById('lbl-applause').textContent = t.applauseLbl;
+            document.getElementById('lbl-applause-sub').textContent = t.applauseSub;
+            document.getElementById('lbl-cheers').textContent = t.cheersLbl;
+            document.getElementById('lbl-cheers-sub').textContent = t.cheersSub;
+
+            document.getElementById('lbl-style').textContent = t.styleLbl;
+            document.getElementById('mode-box-txt').textContent = t.boxMode;
+            document.getElementById('lbl-time').textContent = t.timeLbl;
+            document.getElementById('lbl-random-algo').textContent = t.randomAlgo;
+
+            document.querySelector('#title-winners span').textContent = t.winnersTitle;
+            document.getElementById('btn-copy-txt').textContent = t.copyBtn;
+            document.getElementById('btn-csv-txt').textContent = t.csvBtn;
+            document.getElementById('lbl-void-hint').textContent = t.voidHint;
+            document.getElementById('btn-reset-win-txt').textContent = t.resetWinBtn;
+
+            document.getElementById('confirm-title').textContent = t.confirmTitle;
+            document.getElementById('confirm-cancel-btn').textContent = t.cancelBtn;
+            document.getElementById('confirm-yes-btn').textContent = t.yesBtn;
+
+            const savedTitle = localStorage.getItem(STORAGE_KEYS.TITLE);
             if (!savedTitle) {
-                eventTitleEl.innerText = t.defaultEventTitle;
+                document.getElementById('event-title').textContent = t.defaultEventTitle;
             }
-            updateDrawCountLabel(inputDrawCount.value, false);
-        }
 
-        function saveAudioPreferences() {
-            isClapEnabled = toggleSoundClap ? toggleSoundClap.checked : true;
-            isCheerEnabled = toggleSoundCheer ? toggleSoundCheer.checked : true;
-            localStorage.setItem('lpnm_ld_clap', isClapEnabled ? '1' : '0');
-            localStorage.setItem('lpnm_ld_cheer', isCheerEnabled ? '1' : '0');
+            applyTheme();
+            updateCounts();
+            updateStagePrizeDisplay();
+            renderWinners();
+            if (!isDrawing) renderReadyState();
         }
 
         /**
          * ============================================================================
-         * FUNGSI TARIK DATA LANGSUNG DARI GOOGLE SHEET (JSONP KALIS CORS + FETCH)
-         * Option 1 ('tetap') -> Tab "LuckyDraw"
-         * Option 2 ('all')   -> Tab "Data" (Status = Registered)
+         * TARIK DATA GOOGLE SHEET (JSONP + FETCH FALLBACK - KALIS SEKATAN CORS/LOCAL)
          * ============================================================================
          */
-        function loadGoogleSheetGvizJsonp(sheetName) {
+        function fetchGvizJsonp(sheetName) {
             return new Promise((resolve, reject) => {
-                const cbName = 'gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const callbackName = 'gvizCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
                 const script = document.createElement('script');
                 const timeoutId = setTimeout(() => {
                     cleanup();
-                    reject(new Error('Masa sambungan tamat (Timeout). Pastikan Google Sheet ditetapkan kepada "Anyone with the link".'));
+                    reject(new Error('Timeout sambungan ke Google Sheet.'));
                 }, 12000);
 
                 function cleanup() {
                     clearTimeout(timeoutId);
-                    delete window[cbName];
+                    delete window[callbackName];
                     if (script.parentNode) script.parentNode.removeChild(script);
                 }
 
-                window[cbName] = function(response) {
+                window[callbackName] = function(response) {
                     cleanup();
-                    if (!response || response.status === 'error') {
-                        const errMsg = response && response.errors && response.errors[0]
-                            ? response.errors[0].detailed_message || response.errors[0].message
-                            : 'Google Sheet menolak akses data.';
-                        reject(new Error(errMsg));
-                    } else {
+                    if (response && response.status === 'ok' && response.table) {
                         resolve(response);
+                    } else {
+                        reject(new Error(response?.errors?.[0]?.detailed_message || 'Data Google Sheet tidak sah.'));
                     }
                 };
 
                 script.onerror = function() {
                     cleanup();
-                    reject(new Error('Gagal memuatkan skrip dari Google Sheet. Semak sambungan internet atau tetapan Share.'));
+                    reject(new Error('Gagal menyambung ke Google Sheet. Pastikan tetapan Share ialah "Anyone with the link".'));
                 };
 
-                script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
-                document.body.appendChild(script);
+                const encodedSheet = encodeURIComponent(sheetName);
+                const tqx = encodeURIComponent(`out:json;responseHandler:${callbackName}`);
+                script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?sheet=${encodedSheet}&tqx=${tqx}&_=${Date.now()}`;
+                document.head.appendChild(script);
             });
         }
 
         async function fetchSheetData(mode = 'tetap', isSilent = false) {
-            currentSheetMode = mode;
-            localStorage.setItem('lpnm_ld_sheet_mode', mode);
+            currentSheetSource = mode;
+            localStorage.setItem(STORAGE_KEYS.SHEET_SOURCE, mode);
 
             const iconAll = document.getElementById('icon-fetch-all');
             const iconTetap = document.getElementById('icon-fetch-tetap');
-            const badgeSource = document.getElementById('active-source-badge');
-            const syncTimeEl = document.getElementById('last-sync-time');
+            const syncDot = document.getElementById('sheet-sync-dot');
 
-            if (mode === 'tetap') {
-                if (iconTetap) iconTetap.classList.add('fa-spin');
-                if (badgeSource) {
-                    badgeSource.innerText = 'Option 1: Tetap';
-                    badgeSource.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40';
-                }
-            } else {
-                if (iconAll) iconAll.classList.add('fa-spin');
-                if (badgeSource) {
-                    badgeSource.innerText = 'Option 2: Semua';
-                    badgeSource.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40';
-                }
-            }
+            if (mode === 'all') iconAll.classList.add('fa-spin');
+            else iconTetap.classList.add('fa-spin');
 
-            const targetSheet = mode === 'tetap' ? SHEET_LUCKY_DRAW : SHEET_MASTER_DATA;
+            updateSourceButtonUI();
 
             try {
-                const json = await loadGoogleSheetGvizJsonp(targetSheet);
+                const targetSheet = mode === 'tetap' ? SHEET_LUCKY_DRAW : SHEET_MASTER_DATA;
+                const json = await fetchGvizJsonp(targetSheet);
 
-                if (!json.table || !json.table.rows) {
-                    throw new Error('Struktur jadual Google Sheet tidak ditemui.');
-                }
+                const cols = (json.table.cols || []).map(c => (c.label || '').trim().toLowerCase());
+                const rows = json.table.rows || [];
+
+                let idxNo = cols.findIndex(c => c.includes('no.') || c === 'no' || c.includes('kod') || c.includes('id'));
+                let idxName = cols.findIndex(c => c.includes('nama') || c.includes('name'));
+                let idxStatus = cols.findIndex(c => c.includes('status'));
+
+                if (idxNo === -1) idxNo = 0;
+                if (idxName === -1) idxName = 1;
 
                 const extractedList = [];
-                const seenKeys = new Set();
+                const seen = new Set();
 
-                json.table.rows.forEach((row) => {
-                    if (!row.c) return;
-                    const kod = row.c[0] && row.c[0].v != null ? String(row.c[0].v).trim() : '';
-                    const nama = row.c[1] && row.c[1].v != null ? String(row.c[1].v).trim() : '';
+                rows.forEach(r => {
+                    if (!r.c) return;
+                    const cellNo = r.c[idxNo] ? String(r.c[idxNo].v ?? r.c[idxNo].f ?? '').trim() : '';
+                    const cellName = r.c[idxName] ? String(r.c[idxName].v ?? r.c[idxName].f ?? '').trim() : '';
+                    const cellStatus = (idxStatus !== -1 && r.c[idxStatus]) ? String(r.c[idxStatus].v ?? r.c[idxStatus].f ?? '').trim() : '';
 
-                    if (!kod && !nama) return;
-                    if (kod.toLowerCase() === 'kod staff' || nama.toLowerCase() === 'nama staff') return;
+                    if (!cellNo && !cellName) return;
+                    if (cellNo.toLowerCase() === 'no.' || cellName.toLowerCase() === 'nama') return;
 
-                    if (mode === 'all') {
-                        const status = row.c[3] && row.c[3].v != null ? String(row.c[3].v).trim().toLowerCase() : '';
-                        if (status !== 'registered') return;
+                    if (mode === 'all' && idxStatus !== -1) {
+                        if (cellStatus.toLowerCase() !== 'registered') return;
                     }
 
-                    const displayEntry = kod && nama ? `${kod} - ${nama}` : (kod || nama);
-                    const uniqueKey = displayEntry.toLowerCase();
+                    const formattedEntry = cellNo && cellName ? `${cellNo} - ${cellName}` : (cellName || cellNo);
+                    const key = formattedEntry.toLowerCase();
 
-                    if (!seenKeys.has(uniqueKey)) {
-                        seenKeys.add(uniqueKey);
-                        extractedList.push(displayEntry);
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        extractedList.push(formattedEntry);
                     }
                 });
 
-                // Singkirkan pemenang sedia ada supaya tidak bertindih merentas kategori
-                let finalPool = extractedList;
-                if (toggleRemoveWinner && toggleRemoveWinner.checked && winners.length > 0) {
-                    const wonSet = new Set(winners.map(w => w.name.toLowerCase()));
-                    finalPool = finalPool.filter(entry => !wonSet.has(entry.toLowerCase()));
+                // Tapis keluar kod staf P0448 - P0454 JIKA kategori semasa ialah Cabutan Bertuah LPNM (100-21 / 20-1)
+                let finalPool = [...extractedList];
+                if (isLPNMCategory(selectedPrizeCategory)) {
+                    finalPool = finalPool.filter(entry => !isExcludedForLPNM(entry));
                 }
 
-                // Tapis kod staf P0448 - P0454 jika kategori aktif ialah Cabutan Bertuah LPNM (100-21 atau 20-1)
-                const activePreset = CATEGORY_PRESETS[currentPrizeCategory];
-                let excludedCount = 0;
-                if (activePreset && activePreset.excludeSpecialCodes) {
-                    const beforeLen = finalPool.length;
-                    finalPool = finalPool.filter(entry => !isExcludedForLpnm100(entry));
-                    excludedCount = beforeLen - finalPool.length;
+                // Tapis pemenang mengikut polisi:
+                // - Jika suis Singkir Pemenang ON (kategori LPNM), singkir semua pemenang terdahulu
+                // - Jika suis Singkir Pemenang OFF (Puspanita/Usahawan), benarkan pemenang LPNM masuk semula,
+                //   TETAPI tetap singkir pemenang yang sudah menang dalam kategori terbuka yang sama supaya tidak bertindih
+                const removeWinnersEnabled = document.getElementById('toggle-remove-winner').checked;
+                if (winners.length > 0) {
+                    if (removeWinnersEnabled) {
+                        const wonSet = new Set(winners.map(w => w.name.toLowerCase()));
+                        finalPool = finalPool.filter(name => !wonSet.has(name.toLowerCase()));
+                    } else {
+                        const sameCatWonSet = new Set(
+                            winners.filter(w => w.category === selectedPrizeCategory).map(w => w.name.toLowerCase())
+                        );
+                        finalPool = finalPool.filter(name => !sameCatWonSet.has(name.toLowerCase()));
+                    }
                 }
 
                 participants = finalPool;
-                textareaParticipants.value = participants.join('\n');
-                saveParticipantsToStorage();
-                updateParticipantCounters();
-                if (!isDrawing) renderIdleSlotCards();
+                saveParticipants();
+                renderParticipantsTextarea();
+                updateCounts();
+                if (!isDrawing) renderReadyState();
 
                 const nowStr = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                if (syncTimeEl) syncTimeEl.innerText = `Dikemaskini: ${nowStr} (${participants.length} layak)`;
+                document.getElementById('last-sync-time').textContent = `Kemaskini: ${nowStr} (${finalPool.length} layak)`;
+                syncDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
 
                 if (!isSilent) {
                     const labelMode = mode === 'tetap' ? 'Option 1 (Tetap Sahaja)' : 'Option 2 (Semua Registered)';
-                    const extraNote = excludedCount > 0 ? ` (${excludedCount} kod P0448–P0454 ditapis)` : '';
-                    showToast(`${labelMode}: ${participants.length} peserta berjaya ditarik${extraNote}!`, 'success');
+                    showToast(`${labelMode}: ${finalPool.length} peserta berjaya dimuatkan!`, 'success');
                 }
             } catch (err) {
-                console.error(err);
-                if (syncTimeEl) syncTimeEl.innerText = 'Ralat sambungan Google Sheet';
+                console.error('Ralat Google Sheet:', err);
+                syncDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
                 if (!isSilent) {
-                    showToast(`Gagal menarik data: ${err.message}`, 'error');
+                    showToast('Gagal tarik data Google Sheet. Pastikan tetapan Share ialah "Anyone with the link".', 'error');
                 }
             } finally {
-                if (iconAll) iconAll.classList.remove('fa-spin');
-                if (iconTetap) iconTetap.classList.remove('fa-spin');
+                iconAll.classList.remove('fa-spin');
+                iconTetap.classList.remove('fa-spin');
             }
         }
 
-        function isExcludedForLpnm100(entryText) {
-            const staffCode = String(entryText).split('-')[0].trim().toUpperCase();
-            return EXCLUDED_LPNM_100_CODES.has(staffCode);
+        function updateSourceButtonUI() {
+            const btnAll = document.getElementById('btn-fetch-all');
+            const btnTetap = document.getElementById('btn-fetch-tetap');
+            const badge = document.getElementById('active-source-badge');
+            const t = I18N[currentLang];
+
+            if (currentSheetSource === 'tetap') {
+                btnTetap.className = 'w-full py-2 px-3 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-left transition flex items-center justify-between gap-2 shadow';
+                btnAll.className = 'w-full py-2 px-3 rounded-xl bg-white dark:bg-royal-800 hover:bg-slate-100 dark:hover:bg-royal-700 border border-slate-300 dark:border-royal-600 text-left transition flex items-center justify-between gap-2 opacity-80 hover:opacity-100';
+                badge.textContent = t.badgeOpt1;
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40';
+            } else {
+                btnAll.className = 'w-full py-2 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-500 text-left transition flex items-center justify-between gap-2 shadow';
+                btnTetap.className = 'w-full py-2 px-3 rounded-xl bg-white dark:bg-royal-800 hover:bg-slate-100 dark:hover:bg-royal-700 border border-slate-300 dark:border-royal-600 text-left transition flex items-center justify-between gap-2 opacity-80 hover:opacity-100';
+                badge.textContent = t.badgeOpt2;
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40';
+            }
         }
 
         /**
          * ============================================================================
-         * PENYIMPANAN & PEMUATAN DATA (LOCALSTORAGE)
+         * KATEGORI HADIAH, KUOTA & AUTO-PILIH GAYA ANIMASI + AUTO-TOGGLE SINGKIR PEMENANG
          * ============================================================================
          */
-        function saveParticipantsToStorage() {
-            localStorage.setItem('lpnm_ld_participants', JSON.stringify(participants));
-        }
-
-        function saveWinnersToStorage() {
-            localStorage.setItem('lpnm_ld_winners', JSON.stringify(winners));
-        }
-
-        function savePrizeCategoriesToStorage() {
-            localStorage.setItem('lpnm_ld_categories', JSON.stringify(prizeCategories));
-            localStorage.setItem('lpnm_ld_current_category', currentPrizeCategory);
-        }
-
-        function saveCustomEventTitle() {
-            const titleText = eventTitleEl.innerText.trim() || I18N[currentLang].defaultEventTitle;
-            eventTitleEl.innerText = titleText;
-            localStorage.setItem('lpnm_ld_event_title', titleText);
-        }
-
-        function loadFromLocalStorage() {
-            const savedTheme = localStorage.getItem('lpnm_ld_theme');
-            if (savedTheme === 'light') isDarkTheme = false;
-
-            const savedLang = localStorage.getItem('lpnm_ld_lang');
-            if (savedLang === 'en' || savedLang === 'ms') currentLang = savedLang;
-
-            const savedSheetMode = localStorage.getItem('lpnm_ld_sheet_mode');
-            if (savedSheetMode === 'all' || savedSheetMode === 'tetap') currentSheetMode = savedSheetMode;
-
-            const savedTitle = localStorage.getItem('lpnm_ld_event_title');
-            if (savedTitle) eventTitleEl.innerText = savedTitle;
-
-            const savedDuration = localStorage.getItem('lpnm_ld_duration');
-            if (savedDuration && parseFloat(savedDuration) > 0) drawDurationSeconds = parseFloat(savedDuration);
-
-            const savedAnimMode = localStorage.getItem('lpnm_ld_anim_mode');
-            if (savedAnimMode === 'box' || savedAnimMode === 'wheel') animationMode = savedAnimMode;
-
-            const savedClap = localStorage.getItem('lpnm_ld_clap');
-            if (savedClap !== null) {
-                isClapEnabled = savedClap === '1';
-                if (toggleSoundClap) toggleSoundClap.checked = isClapEnabled;
-            }
-
-            const savedCheer = localStorage.getItem('lpnm_ld_cheer');
-            if (savedCheer !== null) {
-                isCheerEnabled = savedCheer === '1';
-                if (toggleSoundCheer) toggleSoundCheer.checked = isCheerEnabled;
-            }
-
-            const savedCategories = localStorage.getItem('lpnm_ld_categories');
-            if (savedCategories) {
+        function loadPrizeCategories() {
+            const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+            if (savedCats) {
                 try {
-                    const parsedCats = JSON.parse(savedCategories);
-                    if (Array.isArray(parsedCats) && parsedCats.length > 0) {
-                        prizeCategories = parsedCats.map(c =>
-                            c.replace('(Sponsor by Puspanita)', '(Sponsored by Puspanita)')
-                             .replace('(Sponsor by Usahawan)', '(Sponsored by Usahawan)')
+                    const parsed = JSON.parse(savedCats);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        prizeCategories = parsed.map(c =>
+                            c.replace(/\(Sponsor by (Puspanita|Usahawan)\)/gi, '(Sponsored by $1)')
                         );
+                        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(prizeCategories));
                     }
                 } catch (e) {}
             }
-
-            const savedCurrentCat = localStorage.getItem('lpnm_ld_current_category');
-            if (savedCurrentCat) {
-                const normalizedCat = savedCurrentCat
-                    .replace('(Sponsor by Puspanita)', '(Sponsored by Puspanita)')
-                    .replace('(Sponsor by Usahawan)', '(Sponsored by Usahawan)');
-                currentPrizeCategory = prizeCategories.includes(normalizedCat) ? normalizedCat : prizeCategories[0];
-            } else {
-                currentPrizeCategory = prizeCategories[0];
+            const savedSelected = localStorage.getItem(STORAGE_KEYS.SELECTED_CATEGORY);
+            if (savedSelected) {
+                const normalizedSelected = savedSelected.replace(/\(Sponsor by (Puspanita|Usahawan)\)/gi, '(Sponsored by $1)');
+                if (prizeCategories.includes(normalizedSelected)) {
+                    selectedPrizeCategory = normalizedSelected;
+                }
             }
-
-            const savedParticipants = localStorage.getItem('lpnm_ld_participants');
-            if (savedParticipants) {
-                try {
-                    participants = JSON.parse(savedParticipants);
-                    textareaParticipants.value = participants.join('\n');
-                } catch (e) { participants = []; }
-            }
-
-            const savedWinners = localStorage.getItem('lpnm_ld_winners');
-            if (savedWinners) {
-                try { winners = JSON.parse(savedWinners); } catch (e) { winners = []; }
-            }
-            updateParticipantCounters();
+            renderPrizeCategoriesUI();
+            applyCategoryPresetRules(selectedPrizeCategory, false);
         }
 
-        /**
-         * ============================================================================
-         * PENGURUSAN PRESET KATEGORI HADIAH, KUOTA & NOMBOR HADIAH
-         * ============================================================================
-         */
-        function renderPrizeCategoryControls() {
+        function savePrizeCategories() {
+            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(prizeCategories));
+            localStorage.setItem(STORAGE_KEYS.SELECTED_CATEGORY, selectedPrizeCategory);
+        }
+
+        function getCategoryWinnerCount(catName) {
+            return winners.filter(w => w.category === catName).length;
+        }
+
+        function getCategoryRemainingQuota(catName) {
+            const preset = CATEGORY_PRESETS[catName];
+            if (!preset || !preset.totalQuota) return Infinity;
+            const wonCount = getCategoryWinnerCount(catName);
+            return Math.max(0, preset.totalQuota - wonCount);
+        }
+
+        function renderPrizeCategoriesUI() {
+            const selectEl = document.getElementById('select-prize');
+            const pillsContainer = document.getElementById('stage-category-pills');
+            const countLabel = document.getElementById('category-count-label');
             const t = I18N[currentLang];
-            selectPrize.innerHTML = '';
+
+            countLabel.textContent = `${prizeCategories.length} ${t.catUnit}`;
+
+            selectEl.innerHTML = '';
             prizeCategories.forEach(cat => {
-                const option = document.createElement('option');
-                option.value = cat;
-                option.textContent = cat;
-                if (cat === currentPrizeCategory) option.selected = true;
-                selectPrize.appendChild(option);
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                if (cat === selectedPrizeCategory) opt.selected = true;
+                selectEl.appendChild(opt);
             });
 
-            categoryCountLabel.innerText = `${prizeCategories.length} ${t.catUnit}`;
-
-            stageCategoryPills.innerHTML = '';
+            pillsContainer.innerHTML = '';
             prizeCategories.forEach(cat => {
-                const isActive = cat === currentPrizeCategory;
-                const pill = document.createElement('button');
-                pill.type = 'button';
-                pill.onclick = () => selectPrizeCategory(cat);
-                pill.className = isActive
-                    ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-royal-950 shadow-md border border-amber-300 transition transform scale-105'
-                    : 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-950/75 hover:bg-blue-900 text-slate-200 border border-white/25 transition';
-                pill.innerHTML = isActive
-                    ? `<i class="fa-solid fa-crown mr-1 text-[10px]"></i>${escapeHTML(cat)}`
-                    : escapeHTML(cat);
-                stageCategoryPills.appendChild(pill);
+                const isActive = cat === selectedPrizeCategory;
+                const wonCount = getCategoryWinnerCount(cat);
+                const preset = CATEGORY_PRESETS[cat];
+                const quotaTag = preset && preset.totalQuota ? ` [${wonCount}/${preset.totalQuota}]` : (wonCount > 0 ? ` (${wonCount})` : '');
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectPrizeCategory(cat);
+                btn.className = isActive
+                    ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-royal-950 shadow-md border border-amber-300 transition'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-950/75 hover:bg-blue-900 text-slate-200 hover:text-amber-300 border border-blue-800/80 transition';
+                btn.innerHTML = `<i class="fa-solid ${isActive ? 'fa-trophy text-royal-950' : 'fa-gift text-amber-400'} mr-1 text-[10px]"></i>${escapeHTML(cat)}${quotaTag}`;
+                pillsContainer.appendChild(btn);
             });
 
             updateStagePrizeDisplay();
         }
 
-        function updateStagePrizeDisplay() {
-            if (stagePrizeText) stagePrizeText.innerText = currentPrizeCategory;
-            const preset = CATEGORY_PRESETS[currentPrizeCategory];
-            const wonInCategory = winners.filter(w => w.prize === currentPrizeCategory).length;
+        function selectPrizeCategory(catName) {
+            if (isDrawing) return;
+            if (!prizeCategories.includes(catName)) return;
+            selectedPrizeCategory = catName;
+            savePrizeCategories();
+            toggleRenameCategoryBox(false);
+            applyCategoryPresetRules(catName, true);
+            renderPrizeCategoriesUI();
+            if (!isDrawing) renderReadyState();
+        }
 
-            if (preset && preset.quota) {
-                const remainingQuota = Math.max(0, preset.quota - wonInCategory);
-                let extraRankInfo = '';
-                if (preset.startRank !== null && remainingQuota > 0) {
-                    const nextRank = preset.startRank - wonInCategory;
-                    extraRankInfo = ` • Seterusnya: Hadiah #${nextRank}`;
+        function applyCategoryPresetRules(catName, triggerFetch = false) {
+            const preset = CATEGORY_PRESETS[catName];
+            const usaBar = document.getElementById('usahawan-mode-bar');
+            const slider = document.getElementById('input-draw-count');
+            const removeWinToggle = document.getElementById('toggle-remove-winner');
+
+            if (catName === 'Cabutan Bertuah Khas (Sponsored by Usahawan)') {
+                usaBar.classList.remove('hidden');
+                usaBar.classList.add('flex');
+            } else {
+                usaBar.classList.add('hidden');
+                usaBar.classList.remove('flex');
+            }
+
+            if (preset) {
+                // Auto-set suis Singkir Pemenang:
+                // - OFF secara automatik apabila memilih Puspanita atau Usahawan (pemenang LPNM layak semula)
+                // - ON secara automatik apabila memilih kategori LPNM (100-21 & 20-1)
+                if (typeof preset.autoRemoveWinner === 'boolean') {
+                    removeWinToggle.checked = preset.autoRemoveWinner;
                 }
-                if (stageQuotaText) {
-                    stageQuotaText.innerText = `Selesai: ${wonInCategory} / ${preset.quota} (Baki: ${remainingQuota})${extraRankInfo}`;
+
+                const remQuota = getCategoryRemainingQuota(catName);
+                const effectiveCount = remQuota > 0 ? Math.min(preset.drawCount, remQuota) : preset.drawCount;
+                slider.value = effectiveCount;
+                updateDrawCountLabel(effectiveCount);
+                setDrawDuration(preset.duration);
+
+                // Cadangkan gaya animasi automatik: 1 orang = Spinning Wheel, >1 orang = Kotak Misteri
+                applyRecommendedAnimationMode(effectiveCount);
+
+                if (catName === 'Cabutan Bertuah Khas (Sponsored by Usahawan)') {
+                    updateUsahawanButtonsUI(preset.drawCount);
+                }
+
+                if (triggerFetch) {
+                    if (currentSheetSource !== preset.source) {
+                        fetchSheetData(preset.source, false);
+                    } else {
+                        fetchSheetData(preset.source, true);
+                    }
                 }
             } else {
-                if (stageQuotaText) {
-                    stageQuotaText.innerText = `Telah Dicabut: ${wonInCategory} Pemenang`;
-                }
+                const count = parseInt(slider.value) || 1;
+                applyRecommendedAnimationMode(count);
             }
+        }
 
-            if (usahawanModeBar) {
-                if (currentPrizeCategory === 'Cabutan Bertuah Khas (Sponsored by Usahawan)') {
-                    usahawanModeBar.classList.remove('hidden');
-                    usahawanModeBar.classList.add('flex');
-                } else {
-                    usahawanModeBar.classList.add('hidden');
-                    usahawanModeBar.classList.remove('flex');
-                }
+        // Fungsi Cadangan Gaya Animasi Automatik (1 = Spinning Wheel, >1 = Kotak Misteri)
+        function applyRecommendedAnimationMode(count) {
+            if (parseInt(count) === 1) {
+                setAnimationMode('wheel');
+            } else {
+                setAnimationMode('box');
             }
+        }
 
-            updateParticipantCounters();
+        function onDrawCountSliderChange(val) {
+            const num = parseInt(val) || 1;
+            updateDrawCountLabel(num);
+            applyRecommendedAnimationMode(num);
+            if (!isDrawing) renderReadyState();
+        }
+
+        function onRemoveWinnerToggleChange() {
+            // Muat semula senarai peserta aktif supaya mencerminkan status suis Singkir Pemenang terkini
+            if (!isDrawing) {
+                fetchSheetData(currentSheetSource, true);
+            }
         }
 
         function setUsahawanSubMode(count) {
-            inputDrawCount.value = count;
-            updateDrawCountLabel(count, true);
+            if (isDrawing) return;
+            const remQuota = getCategoryRemainingQuota('Cabutan Bertuah Khas (Sponsored by Usahawan)');
+            const effectiveCount = remQuota > 0 ? Math.min(count, remQuota) : count;
 
+            const slider = document.getElementById('input-draw-count');
+            slider.value = effectiveCount;
+            updateDrawCountLabel(effectiveCount);
+            updateUsahawanButtonsUI(count);
+
+            applyRecommendedAnimationMode(effectiveCount);
+            setDrawDuration(effectiveCount === 10 ? 2.5 : 5);
+            renderReadyState();
+        }
+
+        function updateUsahawanButtonsUI(count) {
             const btn10x1 = document.getElementById('btn-usa-10x1');
             const btn1x10 = document.getElementById('btn-usa-1x10');
             if (count === 1) {
@@ -1536,389 +1845,430 @@
             }
         }
 
-        function applyPresetToUI(categoryName, shouldAutoFetch = true) {
-            const preset = CATEGORY_PRESETS[categoryName];
-            if (!preset) return;
+        function updateStagePrizeDisplay() {
+            const stagePrizeText = document.getElementById('stage-prize-text');
+            const stageQuotaBadge = document.getElementById('stage-quota-badge');
+            const stageQuotaText = document.getElementById('stage-quota-text');
 
-            inputDrawCount.value = preset.drawCount;
-            updateDrawCountLabel(preset.drawCount, false);
-            setDrawDuration(preset.duration);
-            setAnimationMode(preset.mode || (preset.drawCount === 1 ? 'wheel' : 'box'));
-
-            if (categoryName === 'Cabutan Bertuah Khas (Sponsored by Usahawan)') {
-                setUsahawanSubMode(preset.drawCount);
+            if (stagePrizeText) {
+                stagePrizeText.textContent = selectedPrizeCategory;
             }
 
-            if (shouldAutoFetch) {
-                fetchSheetData(preset.source, false);
+            const preset = CATEGORY_PRESETS[selectedPrizeCategory];
+            const wonInCat = getCategoryWinnerCount(selectedPrizeCategory);
+
+            if (stageQuotaBadge && stageQuotaText) {
+                if (preset && preset.totalQuota) {
+                    const remaining = Math.max(0, preset.totalQuota - wonInCat);
+                    stageQuotaBadge.classList.remove('hidden');
+                    stageQuotaBadge.classList.add('inline-flex');
+
+                    if (remaining === 0) {
+                        stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-red-950/90 border border-red-400/70 text-red-300 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
+                        stageQuotaText.textContent = `SELESAI: ${wonInCat} / ${preset.totalQuota} (Penuh)`;
+                    } else if (preset.startNumber) {
+                        const nextPrizeNo = preset.startNumber - wonInCat;
+                        stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
+                        stageQuotaText.textContent = `Selesai: ${wonInCat}/${preset.totalQuota} • Seterusnya: Hadiah #${nextPrizeNo}`;
+                    } else {
+                        stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
+                        stageQuotaText.textContent = `Selesai: ${wonInCat} / ${preset.totalQuota} (Baki: ${remaining})`;
+                    }
+                } else {
+                    stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-blue-950/90 border border-blue-400/60 text-blue-200 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
+                    stageQuotaText.textContent = `Dicabut: ${wonInCat} pemenang`;
+                }
             }
+
+            updateDrawButtonState();
         }
 
-        function selectPrizeCategory(categoryName) {
-            if (!categoryName) return;
-            currentPrizeCategory = categoryName;
-            savePrizeCategoriesToStorage();
-            renderPrizeCategoryControls();
-            toggleRenameCategoryBox(false);
+        function updateDrawButtonState() {
+            const btnDraw = document.getElementById('btn-draw');
+            const btnText = document.getElementById('btn-draw-text');
+            const btnIcon = document.getElementById('btn-draw-icon');
+            if (!btnDraw || !btnText || isDrawing) return;
 
-            if (CATEGORY_PRESETS[categoryName]) {
-                applyPresetToUI(categoryName, true);
+            const t = I18N[currentLang];
+            const remQuota = getCategoryRemainingQuota(selectedPrizeCategory);
+
+            if (remQuota === 0) {
+                btnDraw.disabled = true;
+                btnIcon.className = 'fa-solid fa-circle-check';
+                btnText.textContent = t.quotaFullBtn;
             } else {
-                if (!isDrawing) renderIdleSlotCards();
+                btnDraw.disabled = participants.length === 0;
+                btnIcon.className = animationMode === 'wheel' ? 'fa-solid fa-dharmachakra' : 'fa-solid fa-box-open';
+                btnText.textContent = t.startDrawBtn;
             }
         }
 
         function addPrizeCategory() {
-            const newName = inputNewCategory.value.trim();
+            const input = document.getElementById('input-new-category');
+            const newName = input.value.trim();
             if (!newName) {
-                showToast('Sila masukkan nama kategori hadiah terlebih dahulu.', 'warning');
-                inputNewCategory.focus();
+                showToast('Sila taip nama kategori hadiah baharu.', 'warning');
+                input.focus();
                 return;
             }
             const exists = prizeCategories.some(c => c.toLowerCase() === newName.toLowerCase());
             if (exists) {
-                showToast('Kategori hadiah ini sudah wujud.', 'warning');
+                showToast('Kategori hadiah ini sudah wujud dalam senarai.', 'warning');
                 return;
             }
             prizeCategories.push(newName);
-            currentPrizeCategory = newName;
-            inputNewCategory.value = '';
-            savePrizeCategoriesToStorage();
-            renderPrizeCategoryControls();
-            showToast(`Kategori "${newName}" berjaya ditambah.`, 'success');
+            selectedPrizeCategory = newName;
+            input.value = '';
+            savePrizeCategories();
+            renderPrizeCategoriesUI();
+            if (!isDrawing) renderReadyState();
+            showToast(`Kategori "${newName}" berjaya ditambah!`, 'success');
         }
 
-        function toggleRenameCategoryBox(forceState) {
-            const isHidden = renameCategoryBox.classList.contains('hidden');
-            const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+        function toggleRenameCategoryBox(forceState = null) {
+            const box = document.getElementById('rename-category-box');
+            const input = document.getElementById('input-rename-category');
+            const shouldShow = forceState !== null ? forceState : box.classList.contains('hidden');
             if (shouldShow) {
-                inputRenameCategory.value = currentPrizeCategory;
-                renameCategoryBox.classList.remove('hidden');
-                inputRenameCategory.focus();
-                inputRenameCategory.select();
+                input.value = selectedPrizeCategory;
+                box.classList.remove('hidden');
+                input.focus();
+                input.select();
             } else {
-                renameCategoryBox.classList.add('hidden');
+                box.classList.add('hidden');
             }
         }
 
         function confirmRenameCategory() {
-            const updatedName = inputRenameCategory.value.trim();
+            const input = document.getElementById('input-rename-category');
+            const updatedName = input.value.trim();
             if (!updatedName) return;
-            if (updatedName === currentPrizeCategory) {
-                toggleRenameCategoryBox(false);
+            const duplicate = prizeCategories.some((c, idx) =>
+                c.toLowerCase() === updatedName.toLowerCase() && c !== selectedPrizeCategory
+            );
+            if (duplicate) {
+                showToast('Nama kategori tersebut sudah digunakan.', 'warning');
                 return;
             }
-            const idx = prizeCategories.indexOf(currentPrizeCategory);
-            if (idx !== -1) {
-                const oldName = currentPrizeCategory;
-                prizeCategories[idx] = updatedName;
-                currentPrizeCategory = updatedName;
-                winners.forEach(w => { if (w.prize === oldName) w.prize = updatedName; });
-                saveWinnersToStorage();
-                savePrizeCategoriesToStorage();
-                renderPrizeCategoryControls();
-                renderWinnersList();
+            const oldName = selectedPrizeCategory;
+            const index = prizeCategories.indexOf(oldName);
+            if (index !== -1) {
+                prizeCategories[index] = updatedName;
+                selectedPrizeCategory = updatedName;
+                winners.forEach(w => { if (w.category === oldName) w.category = updatedName; });
+                saveWinners();
+                renderWinners();
+                savePrizeCategories();
+                renderPrizeCategoriesUI();
                 toggleRenameCategoryBox(false);
-                showToast('Nama kategori dikemas kini.', 'success');
+                showToast('Nama kategori dikemas kini!', 'success');
             }
         }
 
         function deleteCurrentCategory() {
             if (prizeCategories.length <= 1) {
-                showToast('Sekurang-kurangnya satu kategori mesti dikekalkan.', 'warning');
+                showToast('Sekurang-kurangnya 1 kategori hadiah mesti dikekalkan.', 'warning');
                 return;
             }
-            const catToDelete = currentPrizeCategory;
+            const catToDelete = selectedPrizeCategory;
             openConfirmModal(
-                'Padam Kategori Hadiah',
-                `Adakah anda pasti ingin memadam kategori <strong>"${escapeHTML(catToDelete)}"</strong>?`,
+                currentLang === 'ms' ? 'Padam Kategori Hadiah' : 'Delete Prize Category',
+                `Adakah anda pasti mahu memadam kategori "${catToDelete}" daripada senarai pilihan?`,
                 () => {
                     prizeCategories = prizeCategories.filter(c => c !== catToDelete);
-                    currentPrizeCategory = prizeCategories[0];
-                    savePrizeCategoriesToStorage();
-                    renderPrizeCategoryControls();
-                    showToast('Kategori dipadam.', 'info');
+                    selectedPrizeCategory = prizeCategories[0];
+                    savePrizeCategories();
+                    renderPrizeCategoriesUI();
+                    showToast(`Kategori "${catToDelete}" telah dipadam.`, 'info');
                 }
             );
         }
 
         /**
          * ============================================================================
-         * PENGURUSAN SENARAI PESERTA & PENJANA JULAT
+         * INISIALISASI APLIKASI
          * ============================================================================
          */
-        textareaParticipants.addEventListener('input', () => {
-            syncParticipantsFromTextarea();
+        window.addEventListener('DOMContentLoaded', () => {
+            currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'ms';
+            currentTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+            currentSheetSource = localStorage.getItem(STORAGE_KEYS.SHEET_SOURCE) || 'tetap';
+
+            loadAudioPreferences();
+            loadSavedData();
+            loadPrizeCategories();
+
+            const savedDuration = parseFloat(localStorage.getItem(STORAGE_KEYS.DURATION));
+            if ([2.5, 5, 10, 15].includes(savedDuration) || (savedDuration >= 1 && savedDuration <= 60)) {
+                setDrawDuration(savedDuration);
+            } else {
+                setDrawDuration(2.5);
+            }
+
+            const savedMode = localStorage.getItem(STORAGE_KEYS.ANIM_MODE);
+            if (savedMode === 'wheel' || savedMode === 'box') {
+                setAnimationMode(savedMode);
+            } else {
+                setAnimationMode('box');
+            }
+
+            applyLanguage();
+            updateSourceButtonUI();
+
+            // Tarik data terkini dari Google Sheet (Option 1: Tetap Sahaja) secara automatik
+            fetchSheetData(currentSheetSource, true);
+
+            const textarea = document.getElementById('textarea-participants');
+            textarea.addEventListener('input', () => {
+                syncParticipantsFromTextarea();
+            });
         });
 
-        function syncParticipantsFromTextarea() {
-            const rawLines = textareaParticipants.value.split(/\r?\n/);
-            participants = rawLines.map(line => line.trim()).filter(line => line.length > 0);
-            saveParticipantsToStorage();
-            updateParticipantCounters();
+        function loadSavedData() {
+            const savedParticipants = localStorage.getItem(STORAGE_KEYS.PARTICIPANTS);
+            if (savedParticipants) {
+                try {
+                    participants = JSON.parse(savedParticipants);
+                } catch (e) {
+                    participants = [];
+                }
+            }
+            renderParticipantsTextarea();
+
+            const savedWinners = localStorage.getItem(STORAGE_KEYS.WINNERS);
+            if (savedWinners) {
+                try {
+                    winners = JSON.parse(savedWinners);
+                } catch (e) {
+                    winners = [];
+                }
+            }
+            renderWinners();
+
+            const savedTitle = localStorage.getItem(STORAGE_KEYS.TITLE);
+            if (savedTitle) {
+                document.getElementById('event-title').textContent = savedTitle;
+            }
+            updateCounts();
         }
 
-        function updateParticipantCounters() {
-            const count = participants.length;
-            const t = I18N[currentLang];
-            if (badgeCount) badgeCount.innerText = `${count} ${t.participantUnit}`;
-            if (headerParticipantCount) headerParticipantCount.innerText = count;
-            if (stageRemainingText) stageRemainingText.innerText = t.remainingText(count);
+        function saveParticipants() {
+            localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, JSON.stringify(participants));
+        }
 
-            const preset = CATEGORY_PRESETS[currentPrizeCategory];
-            const wonInCategory = winners.filter(w => w.prize === currentPrizeCategory).length;
-            const quotaReached = preset && preset.quota ? (wonInCategory >= preset.quota) : false;
+        function saveWinners() {
+            localStorage.setItem(STORAGE_KEYS.WINNERS, JSON.stringify(winners));
+        }
 
-            if (btnDraw && !isDrawing) {
-                btnDraw.disabled = count === 0 || quotaReached;
-                if (quotaReached) {
-                    btnDrawIcon.className = 'fa-solid fa-circle-check';
-                    btnDrawText.innerText = t.quotaDoneBtn;
-                } else {
-                    btnDrawIcon.className = animationMode === 'wheel' ? 'fa-solid fa-dharmachakra' : 'fa-solid fa-box-open';
-                    btnDrawText.innerText = winners.length > 0 ? t.nextDrawBtn : t.startDrawBtn;
-                }
+        function saveCustomEventTitle() {
+            const el = document.getElementById('event-title');
+            const text = el.textContent.trim();
+            if (text) {
+                localStorage.setItem(STORAGE_KEYS.TITLE, text);
+            } else {
+                el.textContent = I18N[currentLang].defaultEventTitle;
             }
         }
 
+        /**
+         * ============================================================================
+         * PENGURUSAN PESERTA
+         * ============================================================================
+         */
+        function renderParticipantsTextarea() {
+            document.getElementById('textarea-participants').value = participants.join('\n');
+        }
+
+        function syncParticipantsFromTextarea() {
+            const raw = document.getElementById('textarea-participants').value;
+            let list = raw.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+            if (isLPNMCategory(selectedPrizeCategory)) {
+                list = list.filter(entry => !isExcludedForLPNM(entry));
+            }
+            participants = list;
+            saveParticipants();
+            updateCounts();
+            if (!isDrawing) renderReadyState();
+        }
+
+        function removeDuplicates() {
+            const beforeCount = participants.length;
+            const seen = new Set();
+            const uniqueList = [];
+            participants.forEach(item => {
+                const normalized = item.toLowerCase();
+                if (!seen.has(normalized)) {
+                    seen.add(normalized);
+                    uniqueList.push(item);
+                }
+            });
+            participants = uniqueList;
+            saveParticipants();
+            renderParticipantsTextarea();
+            updateCounts();
+            const removed = beforeCount - participants.length;
+            showToast(removed > 0 ? `${removed} nama pendua telah dibuang.` : 'Tiada nama pendua ditemui.', removed > 0 ? 'success' : 'info');
+        }
+
+        function confirmClearParticipants() {
+            if (participants.length === 0) return;
+            openConfirmModal(
+                currentLang === 'ms' ? 'Kosongkan Senarai Peserta' : 'Clear Participants List',
+                `Adakah anda pasti mahu memadam kesemua ${participants.length} nama peserta daripada senarai aktif?`,
+                () => {
+                    participants = [];
+                    saveParticipants();
+                    renderParticipantsTextarea();
+                    updateCounts();
+                    renderReadyState();
+                    showToast('Senarai peserta telah dikosongkan.', 'info');
+                }
+            );
+        }
+
         function switchInputTab(tab) {
-            const tabManual = document.getElementById('tab-manual');
-            const tabRange = document.getElementById('tab-range');
+            const btnManual = document.getElementById('tab-manual');
+            const btnRange = document.getElementById('tab-range');
             const panelManual = document.getElementById('panel-manual');
             const panelRange = document.getElementById('panel-range');
 
             if (tab === 'manual') {
-                tabManual.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-white dark:bg-royal-800 text-blue-900 dark:text-amber-400 shadow transition';
-                tabRange.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                btnManual.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-white dark:bg-royal-800 text-blue-900 dark:text-amber-400 shadow transition';
+                btnRange.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
                 panelManual.classList.remove('hidden');
                 panelRange.classList.add('hidden');
             } else {
-                tabRange.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-white dark:bg-royal-800 text-blue-900 dark:text-amber-400 shadow transition';
-                tabManual.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                btnRange.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-white dark:bg-royal-800 text-blue-900 dark:text-amber-400 shadow transition';
+                btnManual.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
                 panelRange.classList.remove('hidden');
                 panelManual.classList.add('hidden');
             }
         }
 
-        function generateNumberRange(append = false) {
-            const prefix = document.getElementById('range-prefix').value.trim();
-            const start = parseInt(document.getElementById('range-start').value, 10);
-            const end = parseInt(document.getElementById('range-end').value, 10);
-            const shouldPad = document.getElementById('range-pad').checked;
+        function generateNumberRange(append) {
+            const prefix = document.getElementById('range-prefix').value;
+            const start = parseInt(document.getElementById('range-start').value);
+            const end = parseInt(document.getElementById('range-end').value);
+            const pad = document.getElementById('range-pad').checked;
 
             if (isNaN(start) || isNaN(end) || start > end) {
-                showToast('Sila pastikan Nombor Mula lebih kecil daripada Nombor Tamat.', 'error');
+                showToast('Sila pastikan Nombor Mula lebih kecil atau sama dengan Nombor Tamat.', 'error');
+                return;
+            }
+            if ((end - start + 1) > 10000) {
+                showToast('Had maksimum penjanaan sekali gus ialah 10,000 nombor.', 'error');
                 return;
             }
 
-            const total = end - start + 1;
-            const padLength = String(end).length;
+            const maxDigits = String(end).length;
             const generated = [];
-
             for (let i = start; i <= end; i++) {
-                const numStr = shouldPad ? String(i).padStart(padLength, '0') : String(i);
+                const numStr = pad ? String(i).padStart(maxDigits, '0') : String(i);
                 generated.push(`${prefix}${numStr}`);
             }
 
             participants = append ? [...participants, ...generated] : generated;
-            textareaParticipants.value = participants.join('\n');
-            saveParticipantsToStorage();
-            updateParticipantCounters();
+            saveParticipants();
+            renderParticipantsTextarea();
+            updateCounts();
+            renderReadyState();
             switchInputTab('manual');
-            showToast(`${total} nombor tiket dijana.`, 'success');
+            showToast(`${generated.length} nombor penyertaan berjaya dijana!`, 'success');
         }
 
-        function removeDuplicates() {
-            const initialCount = participants.length;
-            if (initialCount === 0) return;
-            const seen = new Set();
-            const uniqueList = [];
-            participants.forEach(item => {
-                const key = item.toLowerCase();
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    uniqueList.push(item);
-                }
-            });
-            const removedCount = initialCount - uniqueList.length;
-            participants = uniqueList;
-            textareaParticipants.value = participants.join('\n');
-            saveParticipantsToStorage();
-            updateParticipantCounters();
-            showToast(removedCount > 0 ? `${removedCount} pendua dipadam.` : 'Tiada nama pendua.', 'info');
+        function updateCounts() {
+            const count = participants.length;
+            const t = I18N[currentLang];
+            document.getElementById('badge-count').textContent = `${count} ${t.participantUnit}`;
+            document.getElementById('header-participant-count').textContent = count;
+            document.getElementById('stage-remaining-text').textContent = `${count} ${t.remainingSuffix}`;
+            updateDrawButtonState();
         }
 
-        function confirmClearParticipants() {
-            if (participants.length === 0) return;
-            openConfirmModal('Kosongkan Senarai Peserta', 'Padam semua nama peserta daripada senarai aktif?', () => {
-                participants = [];
-                textareaParticipants.value = '';
-                saveParticipantsToStorage();
-                updateParticipantCounters();
-                renderIdleSlotCards();
-            });
+        function updateDrawCountLabel(val) {
+            const t = I18N[currentLang];
+            document.getElementById('draw-count-label').textContent = `${val} ${t.personUnit}`;
         }
 
         /**
          * ============================================================================
-         * KAWALAN GAYA ANIMASI (KOTAK MISTERI vs SPINNING WHEEL) & MASA
+         * GAYA ANIMASI & TEMPOH MASA FLEKSIBEL
          * ============================================================================
          */
         function setAnimationMode(mode) {
             if (isDrawing) return;
             animationMode = mode;
-            localStorage.setItem('lpnm_ld_anim_mode', mode);
+            localStorage.setItem(STORAGE_KEYS.ANIM_MODE, mode);
 
             const btnBox = document.getElementById('mode-btn-box');
             const btnWheel = document.getElementById('mode-btn-wheel');
-            const t = I18N[currentLang];
 
             if (mode === 'box') {
                 btnBox.className = 'mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-royal-950 shadow transition flex items-center gap-1.5';
                 btnWheel.className = 'mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5';
-                btnDrawIcon.className = 'fa-solid fa-box-open';
             } else {
                 btnWheel.className = 'mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-royal-950 shadow transition flex items-center gap-1.5';
                 btnBox.className = 'mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5';
-                btnDrawIcon.className = 'fa-solid fa-dharmachakra';
             }
-            updateParticipantCounters();
-            renderIdleSlotCards();
+            updateDrawButtonState();
         }
 
         function setDrawDuration(seconds) {
             if (isDrawing) return;
-            let parsed = parseFloat(seconds);
-            if (isNaN(parsed) || parsed < 1) parsed = 2.5;
-            if (parsed > 60) parsed = 60;
+            const parsed = parseFloat(seconds);
+            if (isNaN(parsed) || parsed < 0.5 || parsed > 120) return;
 
-            drawDurationSeconds = parsed;
-            localStorage.setItem('lpnm_ld_duration', parsed);
+            drawDurationSec = parsed;
+            localStorage.setItem(STORAGE_KEYS.DURATION, String(parsed));
 
             const customInput = document.getElementById('custom-duration-input');
             if (customInput) customInput.value = parsed;
 
-            document.querySelectorAll('.dur-btn').forEach(btn => {
-                btn.classList.remove('bg-amber-500', 'text-royal-950', 'font-bold', 'shadow');
-                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'font-semibold');
-            });
-
-            const btnId = parsed === 2.5 ? 'dur-btn-2_5' : `dur-btn-${parsed}`;
-            const activeBtn = document.getElementById(btnId);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-semibold');
-                activeBtn.classList.add('bg-amber-500', 'text-royal-950', 'font-bold', 'shadow');
-            }
-        }
-
-        function updateDrawCountLabel(val, autoSwitchStyle = false) {
-            const count = parseInt(val, 10) || 1;
-            const t = I18N[currentLang];
-            drawCountLabel.innerText = `${count} ${t.personUnit}`;
-
-            if (autoSwitchStyle && !isDrawing) {
-                const targetMode = count === 1 ? 'wheel' : 'box';
-                if (animationMode !== targetMode) {
-                    setAnimationMode(targetMode);
+            [2.5, 5, 10, 15].forEach(sec => {
+                const btn = document.getElementById(`dur-btn-${sec}`);
+                if (!btn) return;
+                if (sec === parsed) {
+                    btn.className = 'dur-btn px-2 py-1 rounded-lg text-xs font-bold bg-amber-500 text-royal-950 shadow transition';
                 } else {
-                    renderIdleSlotCards();
+                    btn.className = 'dur-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
                 }
-            } else if (!isDrawing) {
-                renderIdleSlotCards();
-            }
+            });
         }
 
-        function renderIdleSlotCards() {
-            const count = parseInt(inputDrawCount.value, 10) || 1;
-            const t = I18N[currentLang];
-            mysteryBoxStage.classList.add('hidden');
-            mysteryBoxStage.classList.remove('flex');
-            wheelStage.classList.add('hidden');
-            wheelStage.classList.remove('flex');
-            slotsGrid.classList.remove('hidden');
-            slotsGrid.innerHTML = '';
-
-            slotsGrid.className = count === 1
-                ? 'w-full grid grid-cols-1 gap-4 place-items-center'
-                : 'w-full grid grid-cols-1 md:grid-cols-2 gap-3 place-items-center';
-
-            const readyLabel = animationMode === 'wheel' ? t.readyWheel : t.readyBox;
-            const idleIcon = animationMode === 'wheel' ? 'fa-dharmachakra' : 'fa-gift';
-
-            const preset = CATEGORY_PRESETS[currentPrizeCategory];
-            const wonInCategory = winners.filter(w => w.prize === currentPrizeCategory).length;
-
-            for (let i = 0; i < count; i++) {
-                const card = document.createElement('div');
-                const sizeClasses = count === 1
-                    ? 'p-7 max-w-xl min-h-[155px]'
-                    : 'p-3.5 max-w-md min-h-[78px]';
-                card.className = `slot-card w-full rounded-2xl ${sizeClasses} flex flex-col items-center justify-center text-center relative overflow-hidden transition-all`;
-
-                let rankTag = `#${i + 1}`;
-                if (preset && preset.startRank !== null) {
-                    const rankNum = preset.startRank - wonInCategory - i;
-                    if (rankNum >= 1) rankTag = `HADIAH #${rankNum}`;
-                }
-
-                card.innerHTML = `
-                    <span class="text-[10px] uppercase tracking-widest text-amber-600 dark:text-amber-400/90 font-extrabold mb-1">
-                        <i class="fa-solid ${idleIcon} mr-1"></i> ${rankTag}
-                    </span>
-                    <div class="slot-text font-display ${count === 1 ? 'text-3xl sm:text-5xl' : 'text-lg sm:text-xl'} font-bold text-slate-400 dark:text-slate-600 tracking-wide w-full truncate px-2">
-                        ? ? ?
-                    </div>
-                    ${count === 1 ? `<span class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${readyLabel}</span>` : ''}
-                `;
-                slotsGrid.appendChild(card);
+        function buildWheelSegments(pool, forcedWinners = []) {
+            const maxSegments = 12;
+            let list = [...pool];
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
             }
+            let segments = list.slice(0, maxSegments);
+            if (forcedWinners.length > 0 && !segments.includes(forcedWinners[0])) {
+                segments[0] = forcedWinners[0];
+            }
+            if (segments.length < 2) {
+                segments = [segments[0] || 'LPNM 2026', 'TUAH ANDA'];
+            }
+            wheelEntriesCache = segments;
+            return segments;
         }
 
-        function spawnBoxSparks() {
-            if (!mysterySparksContainer) return;
-            const colors = ['#fbbf24', '#f59e0b', '#38bdf8', '#ffffff', '#60a5fa'];
-            for (let i = 0; i < 6; i++) {
-                const spark = document.createElement('div');
-                spark.className = 'spark-particle';
-                const angle = Math.random() * Math.PI * 2;
-                const dist = 70 + Math.random() * 80;
-                spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-                spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-                spark.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                spark.style.boxShadow = `0 0 8px ${spark.style.backgroundColor}`;
-                mysterySparksContainer.appendChild(spark);
-                setTimeout(() => spark.remove(), 750);
-            }
-        }
-
-        function prepareWheelSegments(pool, forcedWinner = null) {
-            const shuffled = cryptoShuffle([...pool]);
-            const maxSlices = Math.min(12, Math.max(6, shuffled.length));
-            let slices = [];
-            for (let i = 0; i < maxSlices; i++) {
-                slices.push(shuffled[i % shuffled.length]);
-            }
-            if (forcedWinner && !slices.includes(forcedWinner)) {
-                slices[0] = forcedWinner;
-            }
-            wheelSegments = cryptoShuffle(slices);
-        }
-
-        function drawSpinningWheel(angleRad) {
-            if (!wheelCanvas) return;
-            const ctx = wheelCanvas.getContext('2d');
-            const w = wheelCanvas.width;
-            const h = wheelCanvas.height;
+        function drawWheelCanvas(segments, rotationRad) {
+            const canvas = document.getElementById('wheel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
             const cx = w / 2;
             const cy = h / 2;
             const radius = cx - 6;
+            const count = segments.length;
+            const arc = (2 * Math.PI) / count;
 
             ctx.clearRect(0, 0, w, h);
-            const total = wheelSegments.length || 8;
-            const arc = (2 * Math.PI) / total;
 
-            for (let i = 0; i < total; i++) {
-                const startAngle = angleRad + i * arc;
+            for (let i = 0; i < count; i++) {
+                const startAngle = rotationRad + i * arc;
                 const endAngle = startAngle + arc;
 
                 ctx.beginPath();
@@ -1929,7 +2279,7 @@
                 ctx.fill();
 
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
                 ctx.stroke();
 
                 ctx.save();
@@ -1938,657 +2288,500 @@
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+                ctx.shadowColor = 'rgba(0,0,0,0.85)';
+                ctx.shadowBlur = 4;
 
-                let label = wheelSegments[i] || `Peserta ${i + 1}`;
-                if (label.length > 17) label = label.substring(0, 15) + '..';
+                let label = segments[i];
+                if (label.length > 18) label = label.substring(0, 16) + '..';
                 ctx.fillText(label, radius - 16, 4);
                 ctx.restore();
-            }
 
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = '#fbbf24';
-            ctx.stroke();
+                const pinX = cx + Math.cos(startAngle) * (radius - 6);
+                const pinY = cy + Math.sin(startAngle) * (radius - 6);
+                ctx.beginPath();
+                ctx.arc(pinX, pinY, 3.5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fde68a';
+                ctx.fill();
+            }
         }
 
-        function cryptoRandomIndex(max) {
-            const array = new Uint32Array(1);
-            window.crypto.getRandomValues(array);
-            return array[0] % max;
+        function spawnMysterySparks() {
+            const container = document.getElementById('mystery-sparks-container');
+            if (!container) return;
+            const colors = ['#fbbf24', '#38bdf8', '#fde68a', '#f59e0b', '#ffffff'];
+            for (let i = 0; i < 6; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark-particle';
+                spark.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 70 + Math.random() * 90;
+                spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                container.appendChild(spark);
+                setTimeout(() => spark.remove(), 750);
+            }
         }
 
-        function cryptoShuffle(array) {
-            const arr = [...array];
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = cryptoRandomIndex(i + 1);
-                [arr[i], arr[j]] = [arr[j], arr[i]];
+        /**
+         * ============================================================================
+         * ALGORITMA RAWAK TULEN (FISHER-YATES) & KAWALAN KUOTA KATEGORI
+         * ============================================================================
+         */
+        function getRandomWinners(pool, count) {
+            const array = [...pool];
+            for (let i = array.length - 1; i > 0; i--) {
+                let randomIndex;
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const randomBuffer = new Uint32Array(1);
+                    window.crypto.getRandomValues(randomBuffer);
+                    randomIndex = randomBuffer[0] % (i + 1);
+                } else {
+                    randomIndex = Math.floor(Math.random() * (i + 1));
+                }
+                [array[i], array[randomIndex]] = [array[randomIndex], array[i]];
             }
-            return arr;
+            return array.slice(0, count);
+        }
+
+        function renderReadyState() {
+            const grid = document.getElementById('slots-grid');
+            const boxStage = document.getElementById('mystery-box-stage');
+            const wheelStage = document.getElementById('wheel-stage');
+            const t = I18N[currentLang];
+
+            boxStage.classList.add('hidden');
+            boxStage.classList.remove('flex');
+            wheelStage.classList.add('hidden');
+            wheelStage.classList.remove('flex');
+            grid.classList.remove('hidden');
+
+            const drawCount = parseInt(document.getElementById('input-draw-count').value) || 1;
+            grid.className = drawCount > 1
+                ? 'w-full grid grid-cols-1 sm:grid-cols-2 gap-3 place-items-center'
+                : 'w-full grid grid-cols-1 gap-4 place-items-center';
+
+            grid.innerHTML = `
+                <div class="slot-card w-full max-w-xl rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center min-h-[200px] col-span-full">
+                    <div class="w-16 h-16 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 text-2xl mb-3 animate-float">
+                        <i class="fa-solid ${animationMode === 'wheel' ? 'fa-dharmachakra' : 'fa-gift'}"></i>
+                    </div>
+                    <p class="font-display text-2xl sm:text-3xl tracking-wider text-blue-950 dark:text-white uppercase font-bold">${t.readyTitle}</p>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-medium">${t.readySub}</p>
+                </div>
+            `;
         }
 
         function startDraw() {
             if (isDrawing) return;
-            syncParticipantsFromTextarea();
 
-            const activePreset = CATEGORY_PRESETS[currentPrizeCategory];
-            if (activePreset && activePreset.excludeSpecialCodes) {
-                const beforeLen = participants.length;
-                participants = participants.filter(entry => !isExcludedForLpnm100(entry));
-                if (participants.length !== beforeLen) {
-                    textareaParticipants.value = participants.join('\n');
-                    saveParticipantsToStorage();
-                    updateParticipantCounters();
+            // Semak had kuota kategori terlebih dahulu
+            const remainingQuota = getCategoryRemainingQuota(selectedPrizeCategory);
+            if (remainingQuota === 0) {
+                showToast(`Kuota bagi kategori "${selectedPrizeCategory}" telah penuh!`, 'warning');
+                updateDrawButtonState();
+                return;
+            }
+
+            if (isLPNMCategory(selectedPrizeCategory)) {
+                const beforeFilter = participants.length;
+                participants = participants.filter(entry => !isExcludedForLPNM(entry));
+                if (participants.length !== beforeFilter) {
+                    saveParticipants();
+                    renderParticipantsTextarea();
+                    updateCounts();
                 }
             }
 
             if (participants.length === 0) {
-                showToast('Tiada peserta di dalam senarai.', 'error');
+                showToast('Tiada peserta dalam senarai! Sila muat turun dari Google Sheet.', 'error');
                 return;
             }
 
-            // Penguatkuasaan Had Kuota Kategori (Elak cabutan melebihi kuota)
-            let drawCount = parseInt(inputDrawCount.value, 10) || 1;
-            const wonInCategory = winners.filter(w => w.prize === currentPrizeCategory).length;
+            let drawCount = parseInt(document.getElementById('input-draw-count').value) || 1;
 
-            if (activePreset && activePreset.quota) {
-                const remainingQuota = activePreset.quota - wonInCategory;
-                if (remainingQuota <= 0) {
-                    showToast(`Kuota bagi kategori "${currentPrizeCategory}" (${activePreset.quota}/${activePreset.quota}) telah pun selesai!`, 'warning');
-                    updateParticipantCounters();
-                    return;
-                }
-                if (drawCount > remainingQuota) {
-                    drawCount = remainingQuota;
-                    inputDrawCount.value = remainingQuota;
-                    updateDrawCountLabel(remainingQuota, false);
-                    showToast(`Bilangan cabutan dilaraskan mengikut baki kuota (${remainingQuota}).`, 'info');
-                }
+            // Hadkan bilangan cabutan agar tidak melebihi baki kuota kategori
+            if (drawCount > remainingQuota) {
+                drawCount = remainingQuota;
+                document.getElementById('input-draw-count').value = drawCount;
+                updateDrawCountLabel(drawCount);
+                showToast(`Bilangan cabutan dilaraskan kepada baki kuota (${drawCount} hadiah).`, 'info');
             }
 
             if (drawCount > participants.length) {
-                showToast(`Hanya tinggal ${participants.length} peserta.`, 'warning');
-                return;
+                drawCount = participants.length;
+                document.getElementById('input-draw-count').value = drawCount;
+                updateDrawCountLabel(drawCount);
             }
 
             initAudio();
             isDrawing = true;
-            btnDraw.disabled = true;
-            btnDrawText.innerText = animationMode === 'wheel' ? 'RODA BERPUTAR...' : 'MENGGONCANG...';
+            const t = I18N[currentLang];
 
-            const shuffledPool = cryptoShuffle(participants);
-            const selectedWinners = shuffledPool.slice(0, drawCount);
-            const totalDurationMs = drawDurationSeconds * 1000;
+            const btnDraw = document.getElementById('btn-draw');
+            const btnText = document.getElementById('btn-draw-text');
+            const btnIcon = document.getElementById('btn-draw-icon');
+            btnDraw.disabled = true;
+            btnText.textContent = t.drawingBtn;
+
+            const chosenWinners = getRandomWinners(participants, drawCount);
+            const grid = document.getElementById('slots-grid');
+            const boxStage = document.getElementById('mystery-box-stage');
+            const wheelStage = document.getElementById('wheel-stage');
+
+            grid.classList.add('hidden');
+            const totalDurationMs = drawDurationSec * 1000;
             const startTime = performance.now();
 
-            slotsGrid.classList.add('hidden');
+            if (animationMode === 'box') {
+                btnIcon.className = 'fa-solid fa-gift fa-bounce';
+                wheelStage.classList.add('hidden');
+                wheelStage.classList.remove('flex');
+                boxStage.classList.remove('hidden');
+                boxStage.classList.add('flex');
 
-            if (animationMode === 'wheel') {
-                mysteryBoxStage.classList.add('hidden');
-                wheelStage.classList.remove('hidden');
-                wheelStage.classList.add('flex');
+                const boxWrapper = document.getElementById('mystery-box-wrapper');
+                const progressBar = document.getElementById('shake-progress-bar');
+                const countdownDisplay = document.getElementById('countdown-display');
+                const statusText = document.getElementById('shake-status-text');
 
-                prepareWheelSegments(participants, selectedWinners[0]);
-                const targetIdx = wheelSegments.indexOf(selectedWinners[0]);
-                const totalSlices = wheelSegments.length;
-                const arc = (2 * Math.PI) / totalSlices;
-                const pointerAngle = -Math.PI / 2;
-                const sliceCenterOffset = (targetIdx + 0.5) * arc;
-                const desiredMod = ((pointerAngle - sliceCenterOffset) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                const startAngle = wheelAngle;
-                const extraSpins = Math.max(5, Math.round(drawDurationSeconds * 1.6)) * 2 * Math.PI;
-                const currentMod = ((startAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-                const deltaMod = ((desiredMod - currentMod) + 2 * Math.PI) % (2 * Math.PI);
-                const finalAngle = startAngle + extraSpins + deltaMod;
-                lastTickIndex = -1;
+                boxWrapper.className = 'relative w-36 h-36 sm:w-44 sm:h-44 flex flex-col items-center justify-center select-none my-2 shake-stage-1';
+                progressBar.style.width = '0%';
+                statusText.innerHTML = `<i class="fa-solid fa-bolt text-amber-400 animate-ping"></i> ${t.shakingMsg}`;
 
-                function animateWheelFrame(now) {
+                let lastTickTime = 0;
+
+                function animateBox(now) {
                     const elapsed = now - startTime;
                     const progress = Math.min(elapsed / totalDurationMs, 1);
                     const remainingSec = Math.max(0, (totalDurationMs - elapsed) / 1000);
 
-                    wheelCountdownDisplay.innerText = `${remainingSec.toFixed(1)}s`;
-                    wheelProgressBar.style.width = `${progress * 100}%`;
+                    progressBar.style.width = `${progress * 100}%`;
+                    countdownDisplay.textContent = `${remainingSec.toFixed(1)}s`;
 
-                    const easeOut = 1 - Math.pow(1 - progress, 4);
-                    wheelAngle = startAngle + (finalAngle - startAngle) * easeOut;
-                    drawSpinningWheel(wheelAngle);
-
-                    const normalized = (((pointerAngle - wheelAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-                    const currentSlice = Math.floor(normalized / arc);
-                    if (currentSlice !== lastTickIndex) {
-                        lastTickIndex = currentSlice;
-                        playTickSound(0.6 + progress * 0.6);
-                        if (wheelPointer) {
-                            wheelPointer.style.transform = 'rotate(-16deg)';
-                            setTimeout(() => { if (wheelPointer) wheelPointer.style.transform = 'rotate(0deg)'; }, 55);
+                    if (progress >= 0.72) {
+                        if (!boxWrapper.classList.contains('shake-stage-3')) {
+                            boxWrapper.classList.remove('shake-stage-1', 'shake-stage-2');
+                            boxWrapper.classList.add('shake-stage-3');
+                        }
+                    } else if (progress >= 0.35) {
+                        if (!boxWrapper.classList.contains('shake-stage-2')) {
+                            boxWrapper.classList.remove('shake-stage-1', 'shake-stage-3');
+                            boxWrapper.classList.add('shake-stage-2');
                         }
                     }
 
+                    const tickInterval = Math.max(60, 220 - (progress * 160));
+                    if (now - lastTickTime >= tickInterval && progress < 0.96) {
+                        playTickSound(progress);
+                        if (progress > 0.3) spawnMysterySparks();
+                        lastTickTime = now;
+                    }
+
                     if (progress < 1) {
-                        requestAnimationFrame(animateWheelFrame);
+                        requestAnimationFrame(animateBox);
                     } else {
-                        wheelCountdownDisplay.innerText = '0.0s';
+                        countdownDisplay.textContent = '0.0s';
+                        boxWrapper.classList.remove('shake-stage-1', 'shake-stage-2', 'shake-stage-3');
+                        boxWrapper.classList.add('box-burst');
                         setTimeout(() => {
-                            wheelStage.classList.add('hidden');
-                            wheelStage.classList.remove('flex');
-                            revealWinnersOnStage(selectedWinners);
-                        }, 350);
+                            boxStage.classList.add('hidden');
+                            boxStage.classList.remove('flex');
+                            boxWrapper.classList.remove('box-burst');
+                            finalizeDraw(chosenWinners);
+                        }, 360);
                     }
                 }
-                requestAnimationFrame(animateWheelFrame);
+                requestAnimationFrame(animateBox);
+
             } else {
-                wheelStage.classList.add('hidden');
-                mysteryBoxStage.classList.remove('hidden');
-                mysteryBoxStage.classList.add('flex');
-                mysteryBoxWrapper.className = 'relative w-36 h-36 sm:w-44 sm:h-44 flex flex-col items-center justify-center select-none my-2 shake-stage-1';
+                btnIcon.className = 'fa-solid fa-dharmachakra fa-spin';
+                boxStage.classList.add('hidden');
+                boxStage.classList.remove('flex');
+                wheelStage.classList.remove('hidden');
+                wheelStage.classList.add('flex');
 
-                let lastTickSoundTime = 0;
-                let lastSparkTime = 0;
+                const segments = buildWheelSegments(participants, chosenWinners);
+                const segmentCount = segments.length;
+                const arc = (2 * Math.PI) / segmentCount;
+                const targetSegmentAngle = 0 + arc / 2;
+                const extraSpins = Math.max(5, Math.round(drawDurationSec * 2.2));
+                const baseTarget = (-Math.PI / 2) - targetSegmentAngle;
+                const currentMod = wheelAngle % (2 * Math.PI);
+                let delta = baseTarget - currentMod;
+                while (delta < 0) delta += 2 * Math.PI;
+                const totalRotation = delta + extraSpins * 2 * Math.PI;
+                const initialAngle = wheelAngle;
 
-                function animateBoxFrame(now) {
+                const progressBar = document.getElementById('wheel-progress-bar');
+                const countdownDisplay = document.getElementById('wheel-countdown-display');
+                const statusText = document.getElementById('wheel-status-text');
+                const pointer = document.getElementById('wheel-pointer');
+
+                statusText.innerHTML = `<i class="fa-solid fa-dharmachakra text-amber-400 animate-spin"></i> ${t.spinningMsg}`;
+                let lastSegmentIndex = -1;
+
+                function animateWheel(now) {
                     const elapsed = now - startTime;
                     const progress = Math.min(elapsed / totalDurationMs, 1);
                     const remainingSec = Math.max(0, (totalDurationMs - elapsed) / 1000);
 
-                    countdownDisplay.innerText = `${remainingSec.toFixed(1)}s`;
-                    shakeProgressBar.style.width = `${progress * 100}%`;
+                    const easeOut = 1 - Math.pow(1 - progress, 4);
+                    wheelAngle = initialAngle + totalRotation * easeOut;
 
-                    let tickInterval = 240;
-                    if (progress >= 0.72) {
-                        mysteryBoxWrapper.classList.remove('shake-stage-1', 'shake-stage-2');
-                        mysteryBoxWrapper.classList.add('shake-stage-3');
-                        tickInterval = 85;
-                    } else if (progress >= 0.35) {
-                        mysteryBoxWrapper.classList.remove('shake-stage-1', 'shake-stage-3');
-                        mysteryBoxWrapper.classList.add('shake-stage-2');
-                        tickInterval = 145;
-                    }
+                    drawWheelCanvas(segments, wheelAngle);
+                    progressBar.style.width = `${progress * 100}%`;
+                    countdownDisplay.textContent = `${remainingSec.toFixed(1)}s`;
 
-                    if (now - lastTickSoundTime >= tickInterval) {
-                        playBoxShakeSound(progress);
-                        lastTickSoundTime = now;
-                    }
-
-                    if (progress >= 0.35 && now - lastSparkTime >= 160) {
-                        spawnBoxSparks();
-                        lastSparkTime = now;
+                    const normalizedRot = (((-Math.PI / 2 - wheelAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                    const currentSegIdx = Math.floor(normalizedRot / arc);
+                    if (currentSegIdx !== lastSegmentIndex) {
+                        playTickSound(1 - progress * 0.4);
+                        if (pointer) {
+                            pointer.style.transform = 'rotate(-16deg)';
+                            setTimeout(() => { pointer.style.transform = 'rotate(0deg)'; }, 45);
+                        }
+                        lastSegmentIndex = currentSegIdx;
                     }
 
                     if (progress < 1) {
-                        requestAnimationFrame(animateBoxFrame);
+                        requestAnimationFrame(animateWheel);
                     } else {
-                        countdownDisplay.innerText = '0.0s';
-                        mysteryBoxWrapper.classList.remove('shake-stage-1', 'shake-stage-2', 'shake-stage-3');
-                        mysteryBoxWrapper.classList.add('box-burst');
+                        countdownDisplay.textContent = '0.0s';
                         setTimeout(() => {
-                            mysteryBoxStage.classList.add('hidden');
-                            mysteryBoxStage.classList.remove('flex');
-                            mysteryBoxWrapper.classList.remove('box-burst');
-                            revealWinnersOnStage(selectedWinners);
-                        }, 420);
+                            wheelStage.classList.add('hidden');
+                            wheelStage.classList.remove('flex');
+                            finalizeDraw(chosenWinners);
+                        }, 320);
                     }
                 }
-                requestAnimationFrame(animateBoxFrame);
+                requestAnimationFrame(animateWheel);
             }
         }
 
-        function revealWinnersOnStage(selectedWinners) {
-            const count = selectedWinners.length;
-            const preset = CATEGORY_PRESETS[currentPrizeCategory];
-            const wonBeforeThisRound = winners.filter(w => w.prize === currentPrizeCategory).length;
+        function finalizeDraw(chosenWinners) {
+            const prizeCategory = selectedPrizeCategory;
+            const grid = document.getElementById('slots-grid');
+            const t = I18N[currentLang];
 
-            slotsGrid.classList.remove('hidden');
-            slotsGrid.innerHTML = '';
-            slotsGrid.className = count === 1
-                ? 'w-full grid grid-cols-1 gap-4 place-items-center'
-                : 'w-full grid grid-cols-1 md:grid-cols-2 gap-3 place-items-center';
+            const preset = CATEGORY_PRESETS[prizeCategory];
+            const existingCountInCategory = getCategoryWinnerCount(prizeCategory);
 
-            selectedWinners.forEach((winnerName, idx) => {
-                let prizeTitleWithRank = currentPrizeCategory;
-                let badgeRankLabel = `#${idx + 1}`;
+            const drawCount = chosenWinners.length;
+            grid.className = drawCount > 1
+                ? 'w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 place-items-center'
+                : 'w-full grid grid-cols-1 gap-4 place-items-center';
 
-                if (preset && preset.startRank !== null) {
-                    const rankNumber = preset.startRank - wonBeforeThisRound - idx;
-                    if (rankNumber >= 1) {
-                        badgeRankLabel = `HADIAH #${rankNumber}`;
-                        prizeTitleWithRank = `${currentPrizeCategory} - Hadiah #${rankNumber}`;
-                    }
+            grid.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            chosenWinners.forEach((winnerName, idx) => {
+                let prizeRankLabel = '';
+                if (preset && preset.startNumber) {
+                    const rankNo = preset.startNumber - (existingCountInCategory + idx);
+                    prizeRankLabel = `HADIAH #${rankNo}`;
                 }
 
                 const card = document.createElement('div');
-                const sizeClasses = count === 1
-                    ? 'p-7 max-w-xl min-h-[160px]'
-                    : 'p-3.5 max-w-md min-h-[82px]';
-                card.className = `slot-card winner-highlight w-full rounded-2xl ${sizeClasses} flex flex-col items-center justify-center text-center relative overflow-hidden transition-all`;
+                card.className = drawCount > 1
+                    ? 'slot-card winner-highlight w-full rounded-xl p-3 text-center flex flex-col items-center justify-center min-h-[78px]'
+                    : 'slot-card winner-highlight w-full max-w-xl rounded-2xl p-6 text-center flex flex-col items-center justify-center min-h-[185px]';
+
+                const badgeText = prizeRankLabel
+                    ? `<i class="fa-solid fa-medal mr-1"></i> ${prizeRankLabel} • ${t.winnerTag} #${idx + 1}`
+                    : `<i class="fa-solid fa-star mr-1"></i> ${t.winnerTag} #${idx + 1}`;
+
                 card.innerHTML = `
-                    <span class="text-[10px] uppercase tracking-widest text-amber-700 dark:text-amber-300 font-extrabold mb-1">
-                        <i class="fa-solid fa-crown mr-1"></i> ${badgeRankLabel}
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-300 mb-1 flex items-center gap-1">
+                        ${badgeText}
                     </span>
-                    <div class="slot-text font-display ${count === 1 ? 'text-2xl sm:text-4xl' : 'text-base sm:text-lg'} font-extrabold text-blue-950 dark:text-white tracking-wide w-full break-words px-2 leading-snug">
+                    <div class="font-display ${drawCount > 1 ? 'text-base sm:text-lg' : 'text-3xl sm:text-5xl'} font-extrabold text-blue-950 dark:text-white tracking-wide break-words w-full px-1 leading-tight">
                         ${escapeHTML(winnerName)}
                     </div>
-                    ${count === 1 ? `<span class="text-xs text-emerald-700 dark:text-emerald-300 font-bold mt-2"><i class="fa-solid fa-circle-check mr-1"></i> TAHNIAH!</span>` : ''}
                 `;
-                slotsGrid.appendChild(card);
+                grid.appendChild(card);
             });
 
-            finalizeWinners(selectedWinners, wonBeforeThisRound);
-        }
+            playCelebrationAudio();
+            fireConfetti();
 
-        function finalizeWinners(selectedWinners, wonBeforeThisRound) {
-            const prizeName = currentPrizeCategory;
-            const preset = CATEGORY_PRESETS[prizeName];
-            const shouldRemove = toggleRemoveWinner.checked;
             const timestamp = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
-
-            selectedWinners.forEach((name, idx) => {
-                let rankTag = null;
-                if (preset && preset.startRank !== null) {
-                    const rankNumber = preset.startRank - wonBeforeThisRound - idx;
-                    if (rankNumber >= 1) rankTag = `Hadiah #${rankNumber}`;
+            chosenWinners.forEach((name, idx) => {
+                let rankPrefix = '';
+                if (preset && preset.startNumber) {
+                    const rankNo = preset.startNumber - (existingCountInCategory + idx);
+                    rankPrefix = `[Hadiah #${rankNo}] `;
                 }
-
                 winners.unshift({
                     id: Date.now() + Math.random(),
                     name: name,
-                    prize: prizeName,
-                    rankTag: rankTag,
+                    category: `${rankPrefix}${prizeCategory}`.includes('[Hadiah #') ? prizeCategory : prizeCategory,
+                    rankLabel: rankPrefix.trim(),
                     time: timestamp
                 });
-
-                if (shouldRemove) {
-                    const idxInPool = participants.findIndex(p => p.toLowerCase() === name.toLowerCase());
-                    if (idxInPool !== -1) participants.splice(idxInPool, 1);
-                }
             });
+            saveWinners();
+            renderWinners();
+            renderPrizeCategoriesUI();
 
-            if (shouldRemove) {
-                textareaParticipants.value = participants.join('\n');
-                saveParticipantsToStorage();
-            }
-
-            saveWinnersToStorage();
-            renderWinnersList();
-            updateStagePrizeDisplay();
-
-            playWinFanfare();
-            triggerConfetti();
+            // Singkir pemenang dari senarai aktif bagi pusingan semasa supaya tidak terpilih dua kali dalam kategori sama
+            const wonSet = new Set(chosenWinners.map(n => n.toLowerCase()));
+            participants = participants.filter(p => !wonSet.has(p.toLowerCase()));
+            saveParticipants();
+            renderParticipantsTextarea();
+            updateCounts();
 
             isDrawing = false;
-            updateParticipantCounters();
+            updateDrawButtonState();
         }
 
-        function triggerConfetti() {
-            if (typeof confetti !== 'function') return;
-            const duration = 2200;
-            const end = Date.now() + duration;
-            const colors = ['#fbbf24', '#f59e0b', '#ffffff', '#1d4ed8', '#dc2626'];
-            (function frame() {
-                confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors });
-                confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors });
-                if (Date.now() < end) requestAnimationFrame(frame);
-            }());
+        function fireConfetti() {
+            const colors = ['#f59e0b', '#fbbf24', '#1e3a8a', '#ffffff', '#dc2626'];
+            confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 }, colors: colors });
+            setTimeout(() => {
+                confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+            }, 250);
         }
 
         /**
          * ============================================================================
-         * PENGURUSAN REKOD PEMENANG
+         * PENGURUSAN REKOD PEMENANG & EKSPORT
          * ============================================================================
          */
-        function renderWinnersList() {
+        function renderWinners() {
+            const listContainer = document.getElementById('winners-list');
+            const badge = document.getElementById('winner-count-badge');
             const t = I18N[currentLang];
-            winnerCountBadge.innerText = `${winners.length} ${t.winnerUnit}`;
+            badge.textContent = `${winners.length} ${t.winnerUnit}`;
 
             if (winners.length === 0) {
-                winnersList.innerHTML = `
-                    <div class="text-center text-slate-500 py-10 text-xs">
-                        <i class="fa-solid fa-award text-3xl mb-2 block opacity-40"></i>
-                        ${t.emptyWinners}
+                listContainer.innerHTML = `
+                    <div class="text-center text-slate-400 dark:text-slate-500 py-10 px-3">
+                        <i class="fa-solid fa-award text-4xl mb-2 opacity-40"></i>
+                        <p class="text-sm font-medium">${t.noWinnerTitle}</p>
+                        <p class="text-xs mt-1">${t.noWinnerSub}</p>
                     </div>
                 `;
                 return;
             }
 
-            winnersList.innerHTML = '';
+            listContainer.innerHTML = '';
             winners.forEach((w, index) => {
-                const winnerNumber = winners.length - index;
-                const card = document.createElement('div');
-                card.className = 'bg-slate-50 dark:bg-royal-950/90 border border-slate-200 dark:border-royal-800 hover:border-amber-500/50 rounded-xl p-3 flex items-start justify-between gap-2 transition group';
-                card.innerHTML = `
+                const winNumber = winners.length - index;
+                const displayCat = w.rankLabel ? `${w.rankLabel} ${w.category}` : w.category;
+                const item = document.createElement('div');
+                item.className = 'bg-slate-50 dark:bg-royal-950/90 border border-slate-200 dark:border-royal-800 hover:border-amber-500/50 rounded-xl p-3 flex items-start justify-between gap-2 transition group';
+                item.innerHTML = `
                     <div class="flex items-start gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-amber-500/40">
-                            ${winnerNumber}
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                            ${winNumber}
                         </span>
                         <div class="min-w-0">
-                            <p class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white break-words leading-snug">${escapeHTML(w.name)}</p>
-                            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-slate-600 dark:text-slate-400">
-                                ${w.rankTag ? `<span class="bg-amber-500 text-royal-950 font-extrabold px-1.5 py-0.5 rounded">${escapeHTML(w.rankTag)}</span>` : ''}
-                                <span class="text-amber-700 dark:text-amber-300 font-medium bg-amber-500/15 px-1.5 py-0.5 rounded truncate max-w-[165px]">
-                                    ${escapeHTML(w.prize)}
+                            <p class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHTML(w.name)}</p>
+                            <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                <span class="text-[11px] bg-blue-900/10 dark:bg-royal-800 text-blue-900 dark:text-amber-300 px-2 py-0.5 rounded border border-blue-900/20 dark:border-royal-700 truncate max-w-[180px] font-semibold">
+                                    ${escapeHTML(displayCat)}
                                 </span>
-                                <span>• ${w.time}</span>
+                                <span class="text-[10px] text-slate-500">${w.time}</span>
                             </div>
                         </div>
                     </div>
-                    <button onclick="voidWinner('${w.id}')" class="text-slate-400 hover:text-red-500 p-1 rounded-lg transition shrink-0">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button onclick="voidWinner(${w.id})" title="${t.voidBtnTitle}" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-500/10 transition shrink-0">
+                        <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 `;
-                winnersList.appendChild(card);
+                listContainer.appendChild(item);
             });
         }
 
         function voidWinner(id) {
-            const target = winners.find(w => String(w.id) === String(id));
-            if (!target) return;
-            openConfirmModal(
-                'Batal Pemenang',
-                `Batal kemenangan <strong>${escapeHTML(target.name)}</strong> dan kembalikan ke senarai aktif?`,
-                () => {
-                    winners = winners.filter(w => String(w.id) !== String(id));
-                    if (!participants.some(p => p.toLowerCase() === target.name.toLowerCase())) {
-                        participants.unshift(target.name);
-                        textareaParticipants.value = participants.join('\n');
-                        saveParticipantsToStorage();
-                    }
-                    saveWinnersToStorage();
-                    renderWinnersList();
-                    updateStagePrizeDisplay();
-                    showToast(`${target.name} dikembalikan ke senarai.`, 'info');
-                }
-            );
+            const index = winners.findIndex(w => w.id === id);
+            if (index === -1) return;
+            const removed = winners.splice(index, 1)[0];
+            saveWinners();
+            renderWinners();
+            renderPrizeCategoriesUI();
+            showToast(`Pemenang "${removed.name}" telah dibatalkan (Void). Kuota kategori dibuka semula.`, 'info');
         }
 
         function confirmClearWinners() {
             if (winners.length === 0) return;
-            openConfirmModal('Reset Rekod Pemenang', 'Padam semua rekod pemenang yang telah dicabut?', () => {
-                winners = [];
-                saveWinnersToStorage();
-                renderWinnersList();
-                updateStagePrizeDisplay();
-                renderIdleSlotCards();
-                showToast('Rekod pemenang telah dikosongkan.', 'info');
-            });
+            openConfirmModal(
+                currentLang === 'ms' ? 'Reset Rekod Pemenang' : 'Reset Winners Record',
+                `Adakah anda pasti mahu memadam kesemua ${winners.length} rekod pemenang? Semua kuota kategori akan diset semula ke 0.`,
+                () => {
+                    winners = [];
+                    saveWinners();
+                    renderWinners();
+                    renderPrizeCategoriesUI();
+                    renderReadyState();
+                    showToast('Semua rekod pemenang telah dipadam.', 'info');
+                }
+            );
         }
 
         function copyWinnersToClipboard() {
-            if (winners.length === 0) return;
-            const lines = winners.slice().reverse().map((w, idx) => {
-                const rankStr = w.rankTag ? ` [${w.rankTag}]` : '';
-                return `${idx + 1}. ${w.name} — (${w.prize}${rankStr})`;
+            if (winners.length === 0) {
+                showToast('Tiada rekod pemenang untuk disalin.', 'warning');
+                return;
+            }
+            const eventTitle = document.getElementById('event-title').textContent.trim();
+            let text = `SENARAI PEMENANG - ${eventTitle}\n====================================\n`;
+            [...winners].reverse().forEach((w, idx) => {
+                const displayCat = w.rankLabel ? `${w.rankLabel} ${w.category}` : w.category;
+                text += `${idx + 1}. ${w.name} — [${displayCat}] (${w.time})\n`;
             });
             const hiddenArea = document.getElementById('hidden-clipboard');
-            hiddenArea.value = `SENARAI PEMENANG CABUTAN BERTUAH LPNM 2026\n==========================================\n` + lines.join('\n');
+            hiddenArea.value = text;
             hiddenArea.select();
             document.execCommand('copy');
-            showToast('Senarai pemenang disalin ke clipboard.', 'success');
+            showToast('Senarai pemenang berjaya disalin ke papan keratan!', 'success');
         }
 
         function exportWinnersCSV() {
-            if (winners.length === 0) return;
-            let csvContent = '\uFEFFBil,Nama Pemenang,Kategori Hadiah,Nombor Hadiah,Masa Cabutan\n';
-            winners.slice().reverse().forEach((w, idx) => {
-                csvContent += `${idx + 1},"${w.name.replace(/"/g, '""')}","${w.prize.replace(/"/g, '""')}","${w.rankTag || '-'}","${w.time}"\n`;
+            if (winners.length === 0) {
+                showToast('Tiada rekod pemenang untuk dieksport.', 'warning');
+                return;
+            }
+            let csvContent = "Bil,Nama Pemenang,Kategori Hadiah,No Hadiah,Masa Cabutan\n";
+            [...winners].reverse().forEach((w, idx) => {
+                const safeName = `"${w.name.replace(/"/g, '""')}"`;
+                const safeCat = `"${w.category.replace(/"/g, '""')}"`;
+                const safeRank = `"${(w.rankLabel || '-').replace(/"/g, '""')}"`;
+                csvContent += `${idx + 1},${safeName},${safeCat},${safeRank},${w.time}\n`;
             });
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.href = url;
-            link.download = `Pemenang_Cabutan_Bertuah_LPNM_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Pemenang_LPNM_${new Date().toISOString().slice(0,10)}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            showToast('Fail CSV rekod pemenang sedang dimuat turun.', 'success');
         }
 
         /**
          * ============================================================================
-         * SINTESIS AUDIO (WEB AUDIO API) - TEPUKAN & SIULAN BERASINGAN + KUAT
+         * KAWALAN UI TAMBAHAN (BUNYI, MOD PROJEKTOR, MODAL, TOAST)
          * ============================================================================
          */
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContext();
-            }
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
-
         function toggleMute() {
             isMuted = !isMuted;
             const icon = document.getElementById('icon-mute');
             const text = document.getElementById('text-mute');
             const t = I18N[currentLang];
+
             if (isMuted) {
                 icon.className = 'fa-solid fa-volume-xmark text-red-500';
-                text.innerText = t.soundOff;
+                text.textContent = t.soundOff;
+                showToast(currentLang === 'ms' ? 'Kesan bunyi dimatikan.' : 'Sound muted.', 'info');
             } else {
                 initAudio();
-                icon.className = 'fa-solid fa-volume-high';
-                text.innerText = t.soundOn;
+                icon.className = 'fa-solid fa-volume-high text-amber-500 dark:text-amber-400';
+                text.textContent = t.soundOn;
+                showToast(currentLang === 'ms' ? 'Kesan bunyi dihidupkan.' : 'Sound enabled.', 'success');
             }
-        }
-
-        function playTickSound(pitchFactor = 1) {
-            if (isMuted || !audioCtx) return;
-            try {
-                const now = audioCtx.currentTime;
-
-                // 1. Impak Ketukan Pin Keluli (Crisp Metallic Pin Snap)
-                const pinOsc = audioCtx.createOscillator();
-                const pinGain = audioCtx.createGain();
-                pinOsc.type = 'sine';
-                pinOsc.frequency.setValueAtTime(1450 * pitchFactor, now);
-                pinOsc.frequency.exponentialRampToValueAtTime(320, now + 0.028);
-
-                pinGain.gain.setValueAtTime(0.7, now);
-                pinGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-
-                pinOsc.connect(pinGain);
-                pinGain.connect(audioCtx.destination);
-                pinOsc.start(now);
-                pinOsc.stop(now + 0.032);
-
-                // 2. Transien Ketikan Ratchet HD (High-Definition Mechanical Transient)
-                const bufLen = Math.floor(audioCtx.sampleRate * 0.016);
-                const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-                const data = noiseBuf.getChannelData(0);
-                for (let i = 0; i < bufLen; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.0032));
-                }
-
-                const noiseSrc = audioCtx.createBufferSource();
-                noiseSrc.buffer = noiseBuf;
-
-                const crispFilter = audioCtx.createBiquadFilter();
-                crispFilter.type = 'bandpass';
-                crispFilter.frequency.setValueAtTime(2600 * pitchFactor, now);
-                crispFilter.Q.setValueAtTime(1.8, now);
-
-                const noiseGain = audioCtx.createGain();
-                noiseGain.gain.setValueAtTime(0.75, now);
-                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
-
-                noiseSrc.connect(crispFilter);
-                crispFilter.connect(noiseGain);
-                noiseGain.connect(audioCtx.destination);
-                noiseSrc.start(now);
-            } catch (e) {}
-        }
-
-        function playBoxShakeSound(progress = 0.5) {
-            if (isMuted || !audioCtx) return;
-            try {
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(125 + progress * 100, now);
-                osc.frequency.exponentialRampToValueAtTime(55, now + 0.07);
-                gain.gain.setValueAtTime(0.18 + progress * 0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.08);
-            } catch (e) {}
-        }
-
-        function testCelebrationSound() {
-            if (isMuted) {
-                showToast('Bunyi sedang disenyapkan. Hidupkan bunyi terlebih dahulu.', 'warning');
-                return;
-            }
-            if (!isClapEnabled && !isCheerEnabled) {
-                showToast('Sila hidupkan sekurang-kurangnya Bunyi Tepukan atau Siulan.', 'warning');
-                return;
-            }
-            initAudio();
-            playWinFanfare();
-            triggerConfetti();
-        }
-
-        function playWinFanfare() {
-            if (isMuted || !audioCtx) return;
-            try {
-                const now = audioCtx.currentTime;
-                const duration = 3.8;
-
-                // 1. BUNYI TEPUKAN GEMURUH DEWAN (DIKUATKAN DENGAN COMPRESSOR + 340 LAPISAN)
-                if (isClapEnabled) {
-                    const clapCompressor = audioCtx.createDynamicsCompressor();
-                    clapCompressor.threshold.setValueAtTime(-24, now);
-                    clapCompressor.knee.setValueAtTime(18, now);
-                    clapCompressor.ratio.setValueAtTime(6, now);
-                    clapCompressor.attack.setValueAtTime(0.003, now);
-                    clapCompressor.release.setValueAtTime(0.15, now);
-
-                    const clapMasterGain = audioCtx.createGain();
-                    clapMasterGain.gain.setValueAtTime(1.85, now);
-                    clapCompressor.connect(clapMasterGain);
-                    clapMasterGain.connect(audioCtx.destination);
-
-                    // Alas tepukan berterusan (Sustained Hall Applause Bed)
-                    const bedBufSize = Math.floor(audioCtx.sampleRate * duration);
-                    const bedBuffer = audioCtx.createBuffer(2, bedBufSize, audioCtx.sampleRate);
-                    for (let ch = 0; ch < 2; ch++) {
-                        const chData = bedBuffer.getChannelData(ch);
-                        for (let s = 0; s < bedBufSize; s++) {
-                            const mod = 0.7 + 0.3 * Math.sin((s / audioCtx.sampleRate) * 28 + ch * 1.5);
-                            chData[s] = (Math.random() * 2 - 1) * mod;
-                        }
-                    }
-
-                    const bedSource = audioCtx.createBufferSource();
-                    bedSource.buffer = bedBuffer;
-
-                    const bedFilter = audioCtx.createBiquadFilter();
-                    bedFilter.type = 'bandpass';
-                    bedFilter.frequency.setValueAtTime(1150, now);
-                    bedFilter.Q.setValueAtTime(0.75, now);
-
-                    const bedGain = audioCtx.createGain();
-                    bedGain.gain.setValueAtTime(0.01, now);
-                    bedGain.gain.linearRampToValueAtTime(0.65, now + 0.18);
-                    bedGain.gain.setValueAtTime(0.60, now + 2.5);
-                    bedGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                    bedSource.connect(bedFilter);
-                    bedFilter.connect(bedGain);
-                    bedGain.connect(clapCompressor);
-                    bedSource.start(now);
-
-                    // 340 tepukan tapak tangan individu (Sharp Transient Claps)
-                    const clapLen = Math.floor(audioCtx.sampleRate * 0.036);
-                    const clapBuf = audioCtx.createBuffer(1, clapLen, audioCtx.sampleRate);
-                    const clapData = clapBuf.getChannelData(0);
-                    for (let i = 0; i < clapLen; i++) {
-                        clapData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.0085));
-                    }
-
-                    for (let c = 0; c < 340; c++) {
-                        const progress = c / 340;
-                        const t = now + Math.pow(progress, 0.85) * 3.1 + (Math.random() * 0.04);
-                        if (t > now + duration - 0.1) continue;
-
-                        const src = audioCtx.createBufferSource();
-                        src.buffer = clapBuf;
-
-                        const filter = audioCtx.createBiquadFilter();
-                        filter.type = 'bandpass';
-                        filter.frequency.setValueAtTime(800 + Math.random() * 1450, t);
-                        filter.Q.setValueAtTime(1.1, t);
-
-                        const envFade = progress < 0.06 ? (progress / 0.06) : (progress > 0.72 ? (1 - progress) / 0.28 : 1);
-                        const gain = audioCtx.createGain();
-                        gain.gain.setValueAtTime((0.36 + Math.random() * 0.32) * Math.max(0.05, envFade), t);
-
-                        src.connect(filter);
-                        filter.connect(gain);
-                        gain.connect(clapCompressor);
-                        src.start(t);
-                    }
-                }
-
-                // 2. BUNYI SIULAN & SORAKAN PENONTON
-                if (isCheerEnabled) {
-                    const whistleTimings = [0.06, 0.42, 0.95, 1.48, 2.05];
-                    whistleTimings.forEach((offset, idx) => {
-                        const t = now + offset;
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        const baseFreq = 1850 + (idx % 3) * 320;
-                        osc.frequency.setValueAtTime(baseFreq, t);
-                        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, t + 0.16);
-                        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.12, t + 0.38);
-
-                        gain.gain.setValueAtTime(0.001, t);
-                        gain.gain.linearRampToValueAtTime(0.11, t + 0.04);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(t);
-                        osc.stop(t + 0.44);
-                    });
-
-                    // Sorakan "Wooo!" penonton stadium
-                    const cheerVoices = [
-                        { start: 0.04, dur: 2.3, f1: 360, f2: 560, peak: 0.13 },
-                        { start: 0.15, dur: 2.6, f1: 480, f2: 720, peak: 0.11 },
-                        { start: 0.30, dur: 2.4, f1: 620, f2: 880, peak: 0.09 }
-                    ];
-
-                    cheerVoices.forEach(v => {
-                        const t = now + v.start;
-                        const bufSize = Math.floor(audioCtx.sampleRate * v.dur);
-                        const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-                        const data = noiseBuf.getChannelData(0);
-                        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-
-                        const src = audioCtx.createBufferSource();
-                        src.buffer = noiseBuf;
-
-                        const bandpass = audioCtx.createBiquadFilter();
-                        bandpass.type = 'bandpass';
-                        bandpass.frequency.setValueAtTime(v.f1, t);
-                        bandpass.frequency.exponentialRampToValueAtTime(v.f2, t + v.dur * 0.45);
-                        bandpass.Q.setValueAtTime(3.2, t);
-
-                        const gain = audioCtx.createGain();
-                        gain.gain.setValueAtTime(0.001, t);
-                        gain.gain.linearRampToValueAtTime(v.peak, t + 0.25);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + v.dur);
-
-                        src.connect(bandpass);
-                        bandpass.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        src.start(t);
-                    });
-                }
-            } catch (e) {}
         }
 
         function togglePresenterMode() {
@@ -2597,38 +2790,21 @@
             const icon = document.getElementById('icon-presenter');
             const text = document.getElementById('text-presenter');
             const t = I18N[currentLang];
+
             if (isPresenterMode) {
-                icon.className = 'fa-solid fa-compress text-amber-400';
-                text.innerText = t.presenterOff;
+                icon.className = 'fa-solid fa-compress text-amber-300';
+                text.textContent = t.projExit;
+                showToast('Mod Projektor diaktifkan.', 'info');
             } else {
                 icon.className = 'fa-solid fa-expand';
-                text.innerText = t.presenterOn;
+                text.textContent = t.projEnter;
             }
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100',
-                error: 'bg-red-950/95 border-red-500 text-red-100',
-                warning: 'bg-amber-950/95 border-amber-500 text-amber-100',
-                info: 'bg-royal-900/95 border-amber-400 text-slate-100'
-            };
-            toast.className = `pointer-events-auto border-l-4 ${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm backdrop-blur-md transition-all duration-300`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span class="flex-1 leading-snug">${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        let confirmCallback = null;
         function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').innerText = title;
-            document.getElementById('confirm-message').innerHTML = message;
-            confirmCallback = onConfirm;
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmAction = onConfirm;
             const modal = document.getElementById('confirm-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2638,16 +2814,48 @@
             const modal = document.getElementById('confirm-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            confirmCallback = null;
+            pendingConfirmAction = null;
         }
 
         document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') confirmCallback();
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
             closeConfirmModal();
         });
 
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100',
+                error: 'bg-red-950/95 border-red-500 text-red-100',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-100',
+                info: 'bg-royal-900/95 border-blue-500 text-slate-100'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-xmark text-red-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-blue-400'
+            };
+
+            toast.className = `${styles[type] || styles.info} border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span class="leading-snug">${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
         function escapeHTML(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
         }
     </script>
 </body>
