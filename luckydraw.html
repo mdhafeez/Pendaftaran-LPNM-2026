@@ -940,7 +940,8 @@
             THEME: 'lpnm_ld_2026_theme_v6',
             SHEET_SOURCE: 'lpnm_ld_2026_sheet_source_v6',
             AUDIO_APPLAUSE: 'lpnm_ld_2026_audio_applause_v6',
-            AUDIO_CHEERS: 'lpnm_ld_2026_audio_cheers_v6'
+            AUDIO_CHEERS: 'lpnm_ld_2026_audio_cheers_v6',
+            VOIDED: 'lpnm_ld_2026_voided_v6'
         };
 
         const I18N = {
@@ -1111,6 +1112,13 @@
         let currentSheetSource = 'tetap';
         let wheelAngle = 0;
         let wheelEntriesCache = [];
+
+        // Kawalan muat turun Google Sheet (elak cabutan guna senarai lama semasa data sedang dimuatkan)
+        let isFetching = false;
+        let fetchSeq = 0;
+
+        // Senarai nama pemenang yang dibatalkan (tidak hadir) - tidak layak untuk cabutan seterusnya
+        let voidedNames = [];
 
         // Kawalan Audio Berasingan (Default: Kedua-duanya ON)
         let enableApplause = true;
@@ -1559,8 +1567,13 @@
         }
 
         async function fetchSheetData(mode = 'tetap', isSilent = false) {
+            if (isDrawing) return;
             currentSheetSource = mode;
             localStorage.setItem(STORAGE_KEYS.SHEET_SOURCE, mode);
+
+            const reqId = ++fetchSeq;
+            isFetching = true;
+            updateDrawButtonState();
 
             const iconAll = document.getElementById('icon-fetch-all');
             const iconTetap = document.getElementById('icon-fetch-tetap');
@@ -1575,6 +1588,9 @@
                 const targetSheet = mode === 'tetap' ? SHEET_LUCKY_DRAW : SHEET_MASTER_DATA;
                 const json = await fetchGvizJsonp(targetSheet);
 
+                // Abaikan hasil lama jika urusetia telah bertukar kategori/sumber semasa data sedang dimuatkan
+                if (reqId !== fetchSeq) return;
+
                 const cols = (json.table.cols || []).map(c => (c.label || '').trim().toLowerCase());
                 const rows = json.table.rows || [];
 
@@ -1584,6 +1600,9 @@
 
                 if (idxNo === -1) idxNo = 0;
                 if (idxName === -1) idxName = 1;
+                // Google Sheet memulangkan label kolum kosong, jadi kolum Status tidak dapat dikesan melalui nama.
+                // Tab "Data": Status berada di Kolum D (indeks 3).
+                if (idxStatus === -1 && mode === 'all' && cols.length >= 4) idxStatus = 3;
 
                 const extractedList = [];
                 const seen = new Set();
@@ -1619,20 +1638,25 @@
                 }
 
                 // Tapis pemenang mengikut polisi:
-                // - Jika suis Singkir Pemenang ON (kategori LPNM), singkir semua pemenang terdahulu
-                // - Jika suis Singkir Pemenang OFF (Puspanita/Usahawan), benarkan pemenang LPNM masuk semula,
-                //   TETAPI tetap singkir pemenang yang sudah menang dalam kategori terbuka yang sama
+                // - Suis Singkir Pemenang ON (kategori LPNM): singkir pemenang LPNM (100-21 & 20-1) sahaja,
+                //   serta pemenang kategori semasa. Pemenang Puspanita/Usahawan KEKAL layak untuk LPNM.
+                // - Suis Singkir Pemenang OFF (Puspanita/Usahawan): semua pemenang kategori lain layak,
+                //   hanya singkir pemenang yang sudah menang dalam kategori yang sama
                 const removeWinnersEnabled = document.getElementById('toggle-remove-winner').checked;
                 if (winners.length > 0) {
-                    if (removeWinnersEnabled) {
-                        const wonSet = new Set(winners.map(w => w.name.toLowerCase()));
-                        finalPool = finalPool.filter(name => !wonSet.has(name.toLowerCase()));
-                    } else {
-                        const sameCatWonSet = new Set(
-                            winners.filter(w => w.category === selectedPrizeCategory).map(w => w.name.toLowerCase())
-                        );
-                        finalPool = finalPool.filter(name => !sameCatWonSet.has(name.toLowerCase()));
-                    }
+                    const excludeSet = new Set(
+                        winners
+                            .filter(w => w.category === selectedPrizeCategory ||
+                                         (removeWinnersEnabled && isLPNMCategory(w.category)))
+                            .map(w => w.name.toLowerCase())
+                    );
+                    finalPool = finalPool.filter(name => !excludeSet.has(name.toLowerCase()));
+                }
+
+                // Pemenang yang dibatalkan (tidak hadir) tidak layak untuk sebarang cabutan seterusnya
+                if (voidedNames.length > 0) {
+                    const voidSet = new Set(voidedNames.map(n => n.toLowerCase()));
+                    finalPool = finalPool.filter(name => !voidSet.has(name.toLowerCase()));
                 }
 
                 participants = finalPool;
@@ -1650,14 +1674,18 @@
                     showToast(`${labelMode}: ${finalPool.length} peserta berjaya dimuatkan!`, 'success');
                 }
             } catch (err) {
+                if (reqId !== fetchSeq) return;
                 console.error('Ralat Google Sheet:', err);
                 syncDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-                if (!isSilent) {
-                    showToast('Gagal tarik data Google Sheet. Pastikan tetapan Share ialah "Anyone with the link".', 'error');
-                }
+                // Sentiasa beri amaran: senarai peserta masih senarai LAMA dan mungkin bukan untuk kategori ini
+                showToast('Gagal tarik data Google Sheet. Senarai peserta BELUM dikemas kini untuk kategori ini — sila cuba semula.', 'error');
             } finally {
-                iconAll.classList.remove('fa-spin');
-                iconTetap.classList.remove('fa-spin');
+                if (reqId === fetchSeq) {
+                    isFetching = false;
+                    iconAll.classList.remove('fa-spin');
+                    iconTetap.classList.remove('fa-spin');
+                    updateDrawButtonState();
+                }
             }
         }
 
@@ -1723,6 +1751,35 @@
             if (!preset || !preset.totalQuota) return Infinity;
             const wonCount = getCategoryWinnerCount(catName);
             return Math.max(0, preset.totalQuota - wonCount);
+        }
+
+        // Nombor hadiah yang sudah diberikan dalam kategori (dibaca daripada rekod pemenang)
+        function getUsedPrizeNumbers(catName) {
+            const used = new Set();
+            winners.forEach(w => {
+                if (w.category !== catName) return;
+                let no = typeof w.rankNo === 'number' ? w.rankNo : null;
+                if (no === null && w.rankLabel) {
+                    const m = String(w.rankLabel).match(/#(\d+)/);
+                    if (m) no = parseInt(m[1], 10);
+                }
+                if (no !== null) used.add(no);
+            });
+            return used;
+        }
+
+        // Nombor hadiah seterusnya (dari tertinggi ke terendah) yang belum diberikan.
+        // Jika pemenang dibatalkan, nombor hadiahnya akan dicabut semula dahulu.
+        function getNextPrizeNumbers(catName, count) {
+            const preset = CATEGORY_PRESETS[catName];
+            if (!preset || !preset.startNumber) return [];
+            const used = getUsedPrizeNumbers(catName);
+            const lowest = preset.startNumber - preset.totalQuota + 1;
+            const result = [];
+            for (let n = preset.startNumber; n >= lowest && result.length < count; n--) {
+                if (!used.has(n)) result.push(n);
+            }
+            return result;
         }
 
         function renderPrizeCategoriesUI() {
@@ -1887,7 +1944,7 @@
                         stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-red-950/90 border border-red-400/70 text-red-300 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
                         stageQuotaText.textContent = `SELESAI: ${wonInCat} / ${preset.totalQuota} (Penuh)`;
                     } else if (preset.startNumber) {
-                        const nextPrizeNo = preset.startNumber - wonInCat;
+                        const nextPrizeNo = getNextPrizeNumbers(selectedPrizeCategory, 1)[0];
                         stageQuotaBadge.className = 'inline-flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 font-extrabold px-3.5 py-1.5 rounded-full text-xs shadow-lg';
                         stageQuotaText.textContent = `Selesai: ${wonInCat}/${preset.totalQuota} • Seterusnya: Hadiah #${nextPrizeNo}`;
                     } else {
@@ -1916,6 +1973,10 @@
                 btnDraw.disabled = true;
                 btnIcon.className = 'fa-solid fa-circle-check';
                 btnText.textContent = t.quotaFullBtn;
+            } else if (isFetching) {
+                btnDraw.disabled = true;
+                btnIcon.className = 'fa-solid fa-rotate fa-spin';
+                btnText.textContent = currentLang === 'ms' ? 'MEMUATKAN SENARAI...' : 'LOADING LIST...';
             } else {
                 btnDraw.disabled = participants.length === 0;
                 btnIcon.className = animationMode === 'wheel' ? 'fa-solid fa-dharmachakra' : 'fa-solid fa-box-open';
@@ -2035,7 +2096,10 @@
             applyLanguage();
             updateSourceButtonUI();
 
-            // Tarik data terkini dari Google Sheet (Option 1: Tetap Sahaja) secara automatik
+            // Tarik data terkini dari Google Sheet mengikut sumber kategori yang sedang dipilih
+            const startupPreset = CATEGORY_PRESETS[selectedPrizeCategory];
+            if (startupPreset) currentSheetSource = startupPreset.source;
+            updateSourceButtonUI();
             fetchSheetData(currentSheetSource, true);
 
             const textarea = document.getElementById('textarea-participants');
@@ -2067,6 +2131,16 @@
                 }
             }
             renderWinners();
+
+            const savedVoided = localStorage.getItem(STORAGE_KEYS.VOIDED);
+            if (savedVoided) {
+                try {
+                    const parsedVoided = JSON.parse(savedVoided);
+                    voidedNames = Array.isArray(parsedVoided) ? parsedVoided : [];
+                } catch (e) {
+                    voidedNames = [];
+                }
+            }
 
             const savedTitle = localStorage.getItem(STORAGE_KEYS.TITLE);
             if (savedTitle) {
@@ -2403,6 +2477,10 @@
 
         function startDraw() {
             if (isDrawing) return;
+            if (isFetching) {
+                showToast('Senarai peserta sedang dimuatkan dari Google Sheet. Sila tunggu sebentar.', 'warning');
+                return;
+            }
 
             const remainingQuota = getCategoryRemainingQuota(selectedPrizeCategory);
             if (remainingQuota === 0) {
@@ -2592,7 +2670,7 @@
             const t = I18N[currentLang];
 
             const preset = CATEGORY_PRESETS[prizeCategory];
-            const existingCountInCategory = getCategoryWinnerCount(prizeCategory);
+            const prizeNumbers = getNextPrizeNumbers(prizeCategory, chosenWinners.length);
 
             const drawCount = chosenWinners.length;
             grid.className = drawCount > 1
@@ -2604,9 +2682,8 @@
 
             chosenWinners.forEach((winnerName, idx) => {
                 let prizeRankLabel = '';
-                if (preset && preset.startNumber) {
-                    const rankNo = preset.startNumber - (existingCountInCategory + idx);
-                    prizeRankLabel = `HADIAH #${rankNo}`;
+                if (preset && preset.startNumber && prizeNumbers[idx] !== undefined) {
+                    prizeRankLabel = `HADIAH #${prizeNumbers[idx]}`;
                 }
 
                 const card = document.createElement('div');
@@ -2635,8 +2712,9 @@
             const timestamp = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
             chosenWinners.forEach((name, idx) => {
                 let rankPrefix = '';
-                if (preset && preset.startNumber) {
-                    const rankNo = preset.startNumber - (existingCountInCategory + idx);
+                let rankNo = null;
+                if (preset && preset.startNumber && prizeNumbers[idx] !== undefined) {
+                    rankNo = prizeNumbers[idx];
                     rankPrefix = `[Hadiah #${rankNo}] `;
                 }
                 winners.unshift({
@@ -2644,6 +2722,7 @@
                     name: name,
                     category: prizeCategory,
                     rankLabel: rankPrefix.trim(),
+                    rankNo: rankNo,
                     time: timestamp
                 });
             });
@@ -2725,10 +2804,27 @@
             const index = winners.findIndex(w => w.id === id);
             if (index === -1) return;
             const removed = winners.splice(index, 1)[0];
+
+            // Pemenang tidak hadir: tidak layak untuk sebarang cabutan seterusnya
+            if (!voidedNames.some(n => n.toLowerCase() === removed.name.toLowerCase())) {
+                voidedNames.push(removed.name);
+                saveVoided();
+            }
+            const removedLower = removed.name.toLowerCase();
+            participants = participants.filter(p => p.toLowerCase() !== removedLower);
+            saveParticipants();
+            renderParticipantsTextarea();
+            updateCounts();
+
             saveWinners();
             renderWinners();
             renderPrizeCategoriesUI();
-            showToast(`Pemenang "${removed.name}" telah dibatalkan (Void). Kuota kategori dibuka semula.`, 'info');
+            const prizeNote = removed.rankLabel ? ` ${removed.rankLabel} akan dicabut semula.` : ' Kuota kategori dibuka semula.';
+            showToast(`Pemenang "${removed.name}" telah dibatalkan (Void) dan tidak layak lagi.${prizeNote}`, 'info');
+        }
+
+        function saveVoided() {
+            localStorage.setItem(STORAGE_KEYS.VOIDED, JSON.stringify(voidedNames));
         }
 
         function confirmClearWinners() {
@@ -2738,6 +2834,8 @@
                 `Adakah anda pasti mahu memadam kesemua ${winners.length} rekod pemenang? Semua kuota kategori akan diset semula ke 0.`,
                 () => {
                     winners = [];
+                    voidedNames = [];
+                    saveVoided();
                     saveWinners();
                     renderWinners();
                     renderPrizeCategoriesUI();
