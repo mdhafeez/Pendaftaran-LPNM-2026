@@ -832,6 +832,35 @@
             'P0448', 'P0449', 'P0450', 'P0451', 'P0452', 'P0453', 'P0454'
         ]);
 
+        // Penapis Baris Pengepala (Fieldname / Header Row) supaya tidak masuk senarai peserta
+        function isHeaderRowEntry(cellNo, cellName) {
+            const noLower = String(cellNo || '').trim().toLowerCase();
+            const nameLower = String(cellName || '').trim().toLowerCase();
+            const combined = `${noLower} - ${nameLower}`;
+
+            if (
+                noLower === 'no.' || noLower === 'no' || noLower === 'bil' || noLower === 'id' ||
+                noLower.includes('kod staff') || noLower.includes('kod staf') ||
+                noLower.includes('no. staf') || noLower.includes('no staf') ||
+                noLower.includes('staff code') || noLower.includes('staff id')
+            ) return true;
+
+            if (
+                nameLower === 'nama' || nameLower === 'name' ||
+                nameLower.includes('nama staff') || nameLower.includes('nama staf') ||
+                nameLower.includes('staff name') || nameLower.includes('nama penuh')
+            ) return true;
+
+            if (
+                combined.includes('kod staff - nama staff') ||
+                combined.includes('kod staf - nama staf') ||
+                combined.includes('no. - nama') ||
+                combined.includes('staff code - staff name')
+            ) return true;
+
+            return false;
+        }
+
         function isExcludedForLPNM(entry) {
             if (!entry) return false;
             const upper = String(entry).trim().toUpperCase();
@@ -900,18 +929,18 @@
         ];
 
         const STORAGE_KEYS = {
-            PARTICIPANTS: 'lpnm_ld_2026_participants_v5',
-            WINNERS: 'lpnm_ld_2026_winners_v5',
-            TITLE: 'lpnm_ld_2026_title_v5',
-            CATEGORIES: 'lpnm_ld_2026_categories_v5',
-            SELECTED_CATEGORY: 'lpnm_ld_2026_selected_cat_v5',
-            DURATION: 'lpnm_ld_2026_duration_v5',
-            ANIM_MODE: 'lpnm_ld_2026_anim_mode_v5',
-            LANG: 'lpnm_ld_2026_lang_v5',
-            THEME: 'lpnm_ld_2026_theme_v5',
-            SHEET_SOURCE: 'lpnm_ld_2026_sheet_source_v5',
-            AUDIO_APPLAUSE: 'lpnm_ld_2026_audio_applause_v5',
-            AUDIO_CHEERS: 'lpnm_ld_2026_audio_cheers_v5'
+            PARTICIPANTS: 'lpnm_ld_2026_participants_v6',
+            WINNERS: 'lpnm_ld_2026_winners_v6',
+            TITLE: 'lpnm_ld_2026_title_v6',
+            CATEGORIES: 'lpnm_ld_2026_categories_v6',
+            SELECTED_CATEGORY: 'lpnm_ld_2026_selected_cat_v6',
+            DURATION: 'lpnm_ld_2026_duration_v6',
+            ANIM_MODE: 'lpnm_ld_2026_anim_mode_v6',
+            LANG: 'lpnm_ld_2026_lang_v6',
+            THEME: 'lpnm_ld_2026_theme_v6',
+            SHEET_SOURCE: 'lpnm_ld_2026_sheet_source_v6',
+            AUDIO_APPLAUSE: 'lpnm_ld_2026_audio_applause_v6',
+            AUDIO_CHEERS: 'lpnm_ld_2026_audio_cheers_v6'
         };
 
         const I18N = {
@@ -1133,7 +1162,6 @@
             initAudio();
             const now = audioCtx.currentTime;
 
-            // 1. Ketukan Pin Keluli (Sharp Steel Pin Click - Bandpass 2600Hz)
             const clickDur = 0.024;
             const clickBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * clickDur), audioCtx.sampleRate);
             const clickData = clickBuf.getChannelData(0);
@@ -1158,7 +1186,6 @@
             clickGain.connect(audioCtx.destination);
             clickSrc.start(now);
 
-            // 2. Transien Ratchet Jernih (Crisp Mechanical Pitch Sweep)
             const osc = audioCtx.createOscillator();
             const oscGain = audioCtx.createGain();
             osc.type = 'triangle';
@@ -1183,7 +1210,6 @@
             const now = audioCtx.currentTime;
             const totalDuration = 3.8;
 
-            // --- 1. BUNYI TEPUKAN GEMURUH DEWAN (DIKUATKAN DENGAN COMPRESSOR) ---
             if (enableApplause) {
                 const applauseBus = audioCtx.createGain();
                 applauseBus.gain.setValueAtTime(2.6, now);
@@ -1219,7 +1245,6 @@
                 bedSrc.start(now);
                 bedSrc.stop(now + totalDuration);
 
-                // 340 lapisan tepukan individu stereo untuk kesan dewan penuh
                 const totalClaps = 340;
                 for (let i = 0; i < totalClaps; i++) {
                     const progress = i / totalClaps;
@@ -1262,7 +1287,6 @@
                 }
             }
 
-            // --- 2. BUNYI SIULAN & SORAKAN PENONTON ---
             if (enableCheers) {
                 const crowdNoiseBuffer = createApplauseNoiseBuffer(totalDuration);
                 const cheerSrc = audioCtx.createBufferSource();
@@ -1495,7 +1519,7 @@
 
         /**
          * ============================================================================
-         * TARIK DATA GOOGLE SHEET (JSONP + FETCH FALLBACK - KALIS SEKATAN CORS/LOCAL)
+         * TARIK DATA GOOGLE SHEET (JSONP + PENAPIS HEADER KUKUH)
          * ============================================================================
          */
         function fetchGvizJsonp(sheetName) {
@@ -1571,7 +1595,9 @@
                     const cellStatus = (idxStatus !== -1 && r.c[idxStatus]) ? String(r.c[idxStatus].v ?? r.c[idxStatus].f ?? '').trim() : '';
 
                     if (!cellNo && !cellName) return;
-                    if (cellNo.toLowerCase() === 'no.' || cellName.toLowerCase() === 'nama') return;
+
+                    // Tapis keluar mana-mana baris pengepala (Kod Staff - Nama Staff, No. - Nama, dsb.)
+                    if (isHeaderRowEntry(cellNo, cellName)) return;
 
                     if (mode === 'all' && idxStatus !== -1) {
                         if (cellStatus.toLowerCase() !== 'registered') return;
@@ -1595,7 +1621,7 @@
                 // Tapis pemenang mengikut polisi:
                 // - Jika suis Singkir Pemenang ON (kategori LPNM), singkir semua pemenang terdahulu
                 // - Jika suis Singkir Pemenang OFF (Puspanita/Usahawan), benarkan pemenang LPNM masuk semula,
-                //   TETAPI tetap singkir pemenang yang sudah menang dalam kategori terbuka yang sama supaya tidak bertindih
+                //   TETAPI tetap singkir pemenang yang sudah menang dalam kategori terbuka yang sama
                 const removeWinnersEnabled = document.getElementById('toggle-remove-winner').checked;
                 if (winners.length > 0) {
                     if (removeWinnersEnabled) {
@@ -1762,9 +1788,6 @@
             }
 
             if (preset) {
-                // Auto-set suis Singkir Pemenang:
-                // - OFF secara automatik apabila memilih Puspanita atau Usahawan (pemenang LPNM layak semula)
-                // - ON secara automatik apabila memilih kategori LPNM (100-21 & 20-1)
                 if (typeof preset.autoRemoveWinner === 'boolean') {
                     removeWinToggle.checked = preset.autoRemoveWinner;
                 }
@@ -1775,7 +1798,6 @@
                 updateDrawCountLabel(effectiveCount);
                 setDrawDuration(preset.duration);
 
-                // Cadangkan gaya animasi automatik: 1 orang = Spinning Wheel, >1 orang = Kotak Misteri
                 applyRecommendedAnimationMode(effectiveCount);
 
                 if (catName === 'Cabutan Bertuah Khas (Sponsored by Usahawan)') {
@@ -1795,7 +1817,6 @@
             }
         }
 
-        // Fungsi Cadangan Gaya Animasi Automatik (1 = Spinning Wheel, >1 = Kotak Misteri)
         function applyRecommendedAnimationMode(count) {
             if (parseInt(count) === 1) {
                 setAnimationMode('wheel');
@@ -1812,7 +1833,6 @@
         }
 
         function onRemoveWinnerToggleChange() {
-            // Muat semula senarai peserta aktif supaya mencerminkan status suis Singkir Pemenang terkini
             if (!isDrawing) {
                 fetchSheetData(currentSheetSource, true);
             }
@@ -2028,7 +2048,10 @@
             const savedParticipants = localStorage.getItem(STORAGE_KEYS.PARTICIPANTS);
             if (savedParticipants) {
                 try {
-                    participants = JSON.parse(savedParticipants);
+                    const parsed = JSON.parse(savedParticipants);
+                    participants = Array.isArray(parsed)
+                        ? parsed.filter(item => !isHeaderRowEntry(item.split('-')[0], item.split('-').slice(1).join('-')))
+                        : [];
                 } catch (e) {
                     participants = [];
                 }
@@ -2081,7 +2104,14 @@
 
         function syncParticipantsFromTextarea() {
             const raw = document.getElementById('textarea-participants').value;
-            let list = raw.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+            let list = raw.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0)
+                .filter(line => {
+                    const parts = line.split('-');
+                    return !isHeaderRowEntry(parts[0], parts.slice(1).join('-'));
+                });
+
             if (isLPNMCategory(selectedPrizeCategory)) {
                 list = list.filter(entry => !isExcludedForLPNM(entry));
             }
@@ -2374,7 +2404,6 @@
         function startDraw() {
             if (isDrawing) return;
 
-            // Semak had kuota kategori terlebih dahulu
             const remainingQuota = getCategoryRemainingQuota(selectedPrizeCategory);
             if (remainingQuota === 0) {
                 showToast(`Kuota bagi kategori "${selectedPrizeCategory}" telah penuh!`, 'warning');
@@ -2399,7 +2428,6 @@
 
             let drawCount = parseInt(document.getElementById('input-draw-count').value) || 1;
 
-            // Hadkan bilangan cabutan agar tidak melebihi baki kuota kategori
             if (drawCount > remainingQuota) {
                 drawCount = remainingQuota;
                 document.getElementById('input-draw-count').value = drawCount;
@@ -2614,7 +2642,7 @@
                 winners.unshift({
                     id: Date.now() + Math.random(),
                     name: name,
-                    category: `${rankPrefix}${prizeCategory}`.includes('[Hadiah #') ? prizeCategory : prizeCategory,
+                    category: prizeCategory,
                     rankLabel: rankPrefix.trim(),
                     time: timestamp
                 });
@@ -2623,7 +2651,6 @@
             renderWinners();
             renderPrizeCategoriesUI();
 
-            // Singkir pemenang dari senarai aktif bagi pusingan semasa supaya tidak terpilih dua kali dalam kategori sama
             const wonSet = new Set(chosenWinners.map(n => n.toLowerCase()));
             participants = participants.filter(p => !wonSet.has(p.toLowerCase()));
             saveParticipants();
