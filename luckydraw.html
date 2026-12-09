@@ -915,7 +915,7 @@
                 drawCount: 1,
                 totalQuota: 10,
                 duration: 5,
-                startNumber: null,
+                startNumber: 10,
                 autoRemoveWinner: false
             }
         };
@@ -2102,6 +2102,8 @@
             updateSourceButtonUI();
             fetchSheetData(currentSheetSource, true);
 
+            initWinnerAutoScroll();
+
             const textarea = document.getElementById('textarea-participants');
             textarea.addEventListener('input', () => {
                 syncParticipantsFromTextarea();
@@ -2728,6 +2730,7 @@
             });
             saveWinners();
             renderWinners();
+            resetWinnerAutoScroll(); // tunjuk pemenang terbaru di atas dahulu
             renderPrizeCategoriesUI();
 
             const wonSet = new Set(chosenWinners.map(n => n.toLowerCase()));
@@ -2798,6 +2801,80 @@
                 `;
                 listContainer.appendChild(item);
             });
+        }
+
+        /**
+         * ============================================================================
+         * AUTO-SKROL PERLAHAN REKOD PEMENANG
+         * - Senarai bergerak ke atas perlahan-lahan apabila melebihi ruang paparan
+         * - Berhenti seketika di hujung, kemudian kembali ke atas
+         * - Berhenti apabila tetikus berada di atas senarai (supaya butang Batal mudah ditekan)
+         * ============================================================================
+         */
+        const WINNER_SCROLL_SPEED = 18;      // piksel sesaat
+        const WINNER_SCROLL_PAUSE_MS = 2500; // jeda di atas & di bawah
+        let winnerScrollPos = 0;
+        let winnerScrollPausedUntil = 0;
+        let winnerScrollHover = false;
+        let winnerScrollLastTs = 0;
+
+        function resetWinnerAutoScroll() {
+            const list = document.getElementById('winners-list');
+            if (!list) return;
+            list.scrollTop = 0;
+            winnerScrollPos = 0;
+            winnerScrollPausedUntil = performance.now() + WINNER_SCROLL_PAUSE_MS;
+        }
+
+        function winnerAutoScrollTick(ts) {
+            const list = document.getElementById('winners-list');
+            const dt = winnerScrollLastTs ? Math.min(ts - winnerScrollLastTs, 100) : 0;
+            winnerScrollLastTs = ts;
+
+            if (list && !winnerScrollHover && ts >= winnerScrollPausedUntil) {
+                const maxScroll = list.scrollHeight - list.clientHeight;
+                if (maxScroll > 2) {
+                    // Ikut kedudukan sebenar jika urusetia menskrol sendiri
+                    if (Math.abs(list.scrollTop - winnerScrollPos) > 2) winnerScrollPos = list.scrollTop;
+
+                    if (winnerScrollPos >= maxScroll - 1) {
+                        // Sampai di bawah: jeda, kemudian kembali ke atas
+                        winnerScrollPausedUntil = ts + WINNER_SCROLL_PAUSE_MS;
+                        setTimeout(() => {
+                            if (winnerScrollHover) return;
+                            list.scrollTo({ top: 0, behavior: 'smooth' });
+                            winnerScrollPos = 0;
+                            winnerScrollPausedUntil = performance.now() + WINNER_SCROLL_PAUSE_MS + 800;
+                        }, WINNER_SCROLL_PAUSE_MS);
+                        winnerScrollPausedUntil += WINNER_SCROLL_PAUSE_MS + 900;
+                    } else {
+                        winnerScrollPos = Math.min(maxScroll, winnerScrollPos + (WINNER_SCROLL_SPEED * dt) / 1000);
+                        list.scrollTop = winnerScrollPos;
+                    }
+                } else {
+                    winnerScrollPos = 0;
+                }
+            }
+            requestAnimationFrame(winnerAutoScrollTick);
+        }
+
+        function initWinnerAutoScroll() {
+            const list = document.getElementById('winners-list');
+            if (!list) return;
+            list.addEventListener('mouseenter', () => { winnerScrollHover = true; });
+            list.addEventListener('mouseleave', () => {
+                winnerScrollHover = false;
+                winnerScrollPos = list.scrollTop;
+                winnerScrollPausedUntil = performance.now() + 1500;
+            });
+            list.addEventListener('touchstart', () => { winnerScrollHover = true; }, { passive: true });
+            list.addEventListener('touchend', () => {
+                winnerScrollHover = false;
+                winnerScrollPos = list.scrollTop;
+                winnerScrollPausedUntil = performance.now() + 3000;
+            }, { passive: true });
+            resetWinnerAutoScroll();
+            requestAnimationFrame(winnerAutoScrollTick);
         }
 
         function voidWinner(id) {
