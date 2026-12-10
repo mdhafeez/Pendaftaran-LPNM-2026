@@ -166,6 +166,35 @@
   @keyframes shimmer { to { background-position: -200% 0; } }
   .fade-in { animation: fadeIn .5s ease both; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* Search */
+  .search { margin-top: 16px; }
+  .search-box { position: relative; }
+  .search-box svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); pointer-events: none; }
+  .search-box input { width: 100%; padding: 14px 42px 14px 42px; border-radius: 14px; border: 1px solid var(--line-strong);
+                      background: rgba(5, 11, 31, 0.72); color: var(--ink); font: 600 15px 'Plus Jakarta Sans', sans-serif; outline: none;
+                      -webkit-appearance: none; appearance: none; }
+  .search-box input::placeholder { color: var(--ink-3); font-weight: 500; }
+  .search-box input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,176,46,.18); }
+  .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 50%;
+                  background: rgba(148,163,214,.16); color: var(--ink-2); font-size: 16px; line-height: 30px; cursor: pointer; }
+  .search-hint { margin-top: 8px; font-size: 11.5px; color: var(--ink-3); }
+  .results { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .res { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 14px; background: rgba(16, 29, 66, 0.85);
+         border: 1px solid var(--line); animation: fadeIn .25s ease both; }
+  .res-main { flex: 1; min-width: 0; }
+  .res-name { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .res-name mark { background: rgba(245,176,46,.28); color: var(--gold-2); border-radius: 3px; padding: 0 1px; }
+  .res-unit { font-size: 11px; color: var(--ink-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-block; margin-top: 7px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+  .badge.ok { background: rgba(52,211,153,.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,.35); }
+  .badge.no { background: rgba(148,163,214,.12); color: var(--ink-2); border: 1px solid var(--line-strong); }
+  .code-btn { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+              background: linear-gradient(140deg, rgba(245,176,46,.22), rgba(245,176,46,.08)); border: 1px solid rgba(245,176,46,.45); color: var(--gold-2);
+              -webkit-tap-highlight-color: transparent; }
+  .code-btn b { font-family: var(--mono); font-size: 17px; letter-spacing: .02em; }
+  .code-btn span { font-size: 9.5px; font-weight: 700; color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase; }
+  .code-btn.copied span { color: #6ee7b7; }
+  .res-empty { padding: 14px; text-align: center; font-size: 12.5px; color: var(--ink-3); border: 1px dashed var(--line-strong); border-radius: 14px; }
   footer.credit { text-align: center; font-size: 10.5px; color: var(--ink-3); margin: 22px 0 8px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -192,6 +221,19 @@
     <p class="event">Majlis Perhimpunan LPNM, Mesyuarat Agung Kelab Sukan dan Majlis Apresiasi MAHA 2026</p>
     <div id="live" class="live"><span class="dot"></span><span id="live-text">Memuatkan data…</span></div>
   </header>
+
+  <!-- Carian kod staf mengikut nama -->
+  <section class="card search" aria-label="Cari Kod Staff">
+    <div class="section-title"><h2>Cari Kod Staff</h2><span class="muted">untuk staf yang lupa kod</span></div>
+    <div class="search-box" style="margin-top:12px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="Taip nama staf, cth: Rahim Khairon" aria-label="Cari nama staf">
+      <button id="q-clear" class="search-clear" type="button" aria-label="Kosongkan carian" hidden>×</button>
+    </div>
+    <p id="q-hint" class="search-hint">Taip sekurang-kurangnya 3 huruf nama. Boleh taip sebahagian nama sahaja.</p>
+    <div id="results" class="results" aria-live="polite"></div>
+  </section>
 
   <!-- Hero: jumlah berdaftar -->
   <section class="card hero" aria-label="Jumlah staf berdaftar">
@@ -341,12 +383,14 @@
     });
   }
   const cell = (r, i) => (r.c && r.c[i] && r.c[i].v != null) ? String(r.c[i].v).trim() : '';
+  const norm = t => String(t || '').toUpperCase().replace(/[^A-Z0-9@' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const isHeader = code => /^(kod\s*staf+|no\.?|bil|id)$/i.test(code);
 
   function compute(dataTbl, luckyTbl) {
     const seen = new Set();
     let total = 0, reg = 0, tetap = 0, kontrak = 0;
     const units = new Map();
+    const people = [];
     for (const r of dataTbl.rows || []) {
       const code = cell(r, 0).toUpperCase();
       if (!code || isHeader(code) || seen.has(code)) continue;
@@ -355,6 +399,7 @@
       const isReg = cell(r, 3).toLowerCase() === 'registered';
       const kat = cell(r, 4).toLowerCase();
       total++;
+      people.push({ code, name: cell(r, 1), unit, reg: isReg, kat: cell(r, 4), key: norm(cell(r, 1) + ' ' + code) });
       const u = units.get(unit) || { name: unit, total: 0, reg: 0 };
       u.total++;
       if (isReg) {
@@ -370,7 +415,7 @@
       if (!code || isHeader(code) || EXCLUDED_LPNM.has(code)) continue;
       if (cell(r, 3).toLowerCase() === 'tetap') lucky.add(code);
     }
-    return { total, reg, tetap, kontrak, lpnm: lucky.size, units: [...units.values()] };
+    return { total, reg, tetap, kontrak, lpnm: lucky.size, units: [...units.values()], people };
   }
 
   async function refresh(manual = false) {
@@ -444,6 +489,58 @@
 
     renderRate();
     renderUnits();
+    renderSearch();
+  }
+
+  /* =====================================================================
+     CARIAN NAMA → KOD STAFF
+     ===================================================================== */
+  const MAX_RESULTS = 8;
+  function renderSearch() {
+    const raw = $('q').value;
+    const q = norm(raw);
+    $('q-clear').hidden = raw.length === 0;
+    const box = $('results');
+    if (q.replace(/ /g, '').length < 3) { box.innerHTML = ''; $('q-hint').hidden = false; return; }
+    $('q-hint').hidden = true;
+    if (!state) { box.innerHTML = '<div class="res-empty">Data sedang dimuatkan…</div>'; return; }
+    const words = q.split(' ');
+    const hits = state.people.filter(p => words.every(w => p.key.includes(w)));
+    // Padanan di awal perkataan diutamakan
+    const score = p => words.reduce((s, w) => s + ((' ' + p.key).includes(' ' + w) ? 0 : 1), 0);
+    hits.sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name));
+    if (!hits.length) {
+      box.innerHTML = '<div class="res-empty">Tiada nama sepadan. Cuba eja sebahagian nama sahaja, contohnya nama pertama.</div>';
+      return;
+    }
+    const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const mark = name => {
+      let out = esc(name);
+      words.filter(w => w.length >= 2).sort((a, b) => b.length - a.length).forEach(w => {
+        out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
+      });
+      return out;
+    };
+    const shown = hits.slice(0, MAX_RESULTS);
+    box.innerHTML = shown.map(p => `
+      <div class="res">
+        <div class="res-main">
+          <div class="res-name">${mark(p.name)}</div>
+          <div class="res-unit">${esc(p.unit)}</div>
+          ${p.reg ? `<span class="badge ok">✓ Sudah daftar${p.kat ? ' · ' + esc(p.kat) : ''}</span>` : '<span class="badge no">Belum daftar</span>'}
+        </div>
+        <button class="code-btn" type="button" data-code="${esc(p.code)}" aria-label="Salin kod ${esc(p.code)}"><b>${esc(p.code)}</b><span>Ketik salin</span></button>
+      </div>`).join('') +
+      (hits.length > MAX_RESULTS ? `<div class="res-empty">${hits.length - MAX_RESULTS} lagi nama sepadan. Taip nama dengan lebih lengkap.</div>` : '');
+  }
+
+  function copyCode(btn) {
+    const code = btn.dataset.code;
+    const done = () => { btn.classList.add('copied'); btn.querySelector('span').textContent = 'Disalin ✓';
+                         setTimeout(() => { btn.classList.remove('copied'); btn.querySelector('span').textContent = 'Ketik salin'; }, 1800); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, done);
+    else { const t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select();
+           try { document.execCommand('copy'); } catch (e) {} t.remove(); done(); }
   }
 
   function renderRate() {
@@ -555,6 +652,11 @@
     if (state) renderUnits();
   }));
   $('more').addEventListener('click', () => { showAll = !showAll; if (state) renderUnits(); });
+
+  let qTimer = null;
+  $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(renderSearch, 120); });
+  $('q-clear').addEventListener('click', () => { $('q').value = ''; renderSearch(); $('q').focus(); });
+  $('results').addEventListener('click', e => { const b = e.target.closest('.code-btn'); if (b) copyCode(b); });
 
   refresh();
   tickCountdown();
